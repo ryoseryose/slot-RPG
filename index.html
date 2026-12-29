@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Reel & Cross - スロットRPG＆丸バツ冒険譚</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b0d14;
+      --panel-bg: #151926;
+      --border-gold: #c8a24e;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #05060a;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+    /* スマホフレーム風コンテナ */
+    #app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 932px;
+      background: radial-gradient(circle at 50% 0%, #1e2438 0%, #0b0d14 75%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(200, 162, 78, 0.25);
+    }
+    @media (min-width: 450px) {
+      #app-shell {
+        height: 96dvh;
+        border-radius: 32px;
+        border: 2px solid #2a3147;
+      }
+    }
+
+    /* カスタムスクロールバー */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* レアリティカラー＆エフェクト */
+    .rarity-common { border-color: #94a3b8; background: linear-gradient(145deg, #1e293b, #0f172a); color: #e2e8f0; }
+    .rarity-uncommon { border-color: #22c55e; background: linear-gradient(145deg, #143623, #0b1f14); color: #86efac; box-shadow: 0 0 8px rgba(34, 197, 94, 0.25); }
+    .rarity-rare { border-color: #3b82f6; background: linear-gradient(145deg, #172b4d, #0c172b); color: #93c5fd; box-shadow: 0 0 10px rgba(59, 130, 246, 0.35); }
+    .rarity-super_rare { border-color: #a855f7; background: linear-gradient(145deg, #2e1547, #170a26); color: #d8b4fe; box-shadow: 0 0 12px rgba(168, 85, 247, 0.45); }
+    .rarity-legendary {
+      border-color: #f59e0b;
+      background: linear-gradient(135deg, #451a03 0%, #78350f 45%, #4c1d95 100%);
+      color: #fde68a;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.65);
+      animation: legendaryPulse 2.5s infinite alternate;
+    }
+    @keyframes legendaryPulse {
+      0% { box-shadow: 0 0 10px rgba(245, 158, 11, 0.5), inset 0 0 6px rgba(253, 224, 71, 0.3); }
+      100% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.9), inset 0 0 12px rgba(253, 224, 71, 0.6); }
+    }
+
+    /* スロットリール回転アニメーション */
+    .reel-window {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #07090e 0%, #131826 18%, #131826 82%, #07090e 100%);
+    }
+    .reel-window::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 14px 16px -6px rgba(0,0,0,0.85), inset 0 -14px 16px -6px rgba(0,0,0,0.85);
+    }
+    .reel-spinning .slot-cell-inner {
+      animation: reelBlurSpin 0.14s linear infinite;
+      filter: blur(1.5px);
+    }
+    @keyframes reelBlurSpin {
+      0% { transform: translateY(-28px); opacity: 0.75; }
+      50% { transform: translateY(0px); opacity: 1; }
+      100% { transform: translateY(28px); opacity: 0.75; }
+    }
+    .reel-stop-bounce {
+      animation: reelBounce 0.25s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    @keyframes reelBounce {
+      0% { transform: translateY(-14px); }
+      60% { transform: translateY(5px); }
+      100% { transform: translateY(0); }
+    }
+
+    /* ライン揃いハイライト */
+    .cell-highlight {
+      box-shadow: inset 0 0 0 2px #facc15, 0 0 12px rgba(250, 204, 21, 0.8) !important;
+      z-index: 5;
+      transform: scale(1.03);
+    }
+
+    /* 宝箱揺れ＆開封アニメーション */
+    @keyframes chestShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-8deg) scale(1.06); }
+      40% { transform: rotate(8deg) scale(1.06); }
+      60% { transform: rotate(-6deg) scale(1.08); }
+      80% { transform: rotate(6deg) scale(1.08); }
+    }
+    .animate-chest-shake {
+      animation: chestShake 0.6s ease-in-out infinite;
+    }
+
+    /* サイコロ3D風回転 */
+    @keyframes diceRoll {
+      0% { transform: rotate(0deg) scale(0.8); }
+      25% { transform: rotate(90deg) scale(1.2); }
+      50% { transform: rotate(180deg) scale(0.9); }
+      75% { transform: rotate(270deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .animate-dice-roll {
+      animation: diceRoll 0.45s ease-out;
+    }
+
+    /* ダメージポップアップ */
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      30% { opacity: 1; transform: translateY(-16px) scale(1.15); }
+      100% { opacity: 0; transform: translateY(-42px) scale(1); }
+    }
+    .damage-popup {
+      animation: floatUpFade 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      pointer-events: none;
+    }
+
+    /* 画面揺れ（被ダメージ時） */
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-screen-shake {
+      animation: screenShake 0.35s ease-in-out;
+    }
+
+    /* ボタングラデーション */
+    .btn-gold {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      border: 1px solid #fde68a;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 4px rgba(245, 158, 11, 0.4);
+    }
+    .btn-gold:disabled {
+      opacity: 0.45;
+      filter: grayscale(0.7);
+    }
+  </style>
+</head>
+<body>
+
+<div id="app-shell">
+  <!-- トップステータスバー -->
+  <header class="px-3.5 pt-2.5 pb-2 bg-slate-950/80 border-b border-amber-500/25 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center shadow-md border border-amber-300/50">
+        <span class="text-base">⚔️</span>
+      </div>
+      <div>
+        <h1 class="font-cinzel text-sm font-black tracking-wider text-amber-300 leading-none">REEL & CROSS</h1>
+        <p class="text-[10px] text-slate-400 mt-0.5">STAGE <span id="hdr-stage" class="text-amber-400 font-bold">1</span> ・ 勝利数 <span id="hdr-wins" class="text-emerald-400 font-bold">0</span></p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openHelpModal()" class="w-7 h-7 rounded-full bg-slate-800/90 border border-slate-600/70 text-xs font-bold text-slate-300 flex items-center justify-center active:scale-95">?</button>
+      <button id="hdr-sound-btn" onclick="toggleSound()" class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-600/70 text-xs flex items-center gap-1 active:scale-95">
+        <span id="hdr-sound-icon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ領域（3画面切り替え） -->
+  <main class="flex-1 relative overflow-hidden">
+
+    <!-- ==================== 1. メインゲーム画面（スロットバトル） ==================== -->
+    <section id="view-battle" class="h-full flex flex-col justify-between p-3 overflow-y-auto no-scrollbar">
+      <!-- 敵モンスターエリア -->
+      <div id="enemy-panel" class="relative rounded-2xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 border border-slate-700/80 p-3 shadow-lg">
+        <div class="flex justify-between items-center mb-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-950 text-rose-300 border border-rose-700/60">STAGE <span id="battle-stage">1</span></span>
+            <h2 id="enemy-name" class="font-bold text-sm text-slate-100">ゴブリン斥候</h2>
+          </div>
+          <div class="flex items-center gap-1 text-[11px] text-slate-400">
+            <span>攻撃: 🎲(1~6) +</span>
+            <span id="enemy-base-atk" class="text-rose-400 font-bold">4</span>
+          </div>
+        </div>
+
+        <!-- 敵ビジュアル＆状態異常バッジ -->
+        <div class="flex items-center gap-3 my-1">
+          <div class="relative w-16 h-16 rounded-2xl bg-slate-800/90 border border-slate-600/60 flex items-center justify-center shrink-0 shadow-inner">
+            <span id="enemy-emoji" class="text-4xl transition-transform duration-200">👺</span>
+            <!-- ダメージポップアップコンテナ -->
+            <div id="enemy-popup-anchor" class="absolute inset-0 flex items-center justify-center pointer-events-none"></div>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <!-- HPバー -->
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400 font-medium">ENEMY HP</span>
+              <span class="font-bold text-rose-300"><span id="enemy-hp">60</span> / <span id="enemy-max-hp">60</span></span>
+            </div>
+            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+              <div id="enemy-hp-bar" class="h-full bg-gradient-to-r from-rose-600 to-red-400 rounded-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+
+            <!-- 状態異常（毒・麻痺）＆敵サイコロ結果 -->
+            <div class="flex items-center justify-between mt-2 min-h-[24px]">
+              <div id="enemy-status-badges" class="flex flex-wrap gap-1">
+                <!-- JSで毒・麻痺バッジ描画 -->
+              </div>
+              <div id="enemy-dice-box" class="hidden items-center gap-1 bg-slate-800 border border-rose-500/50 px-2 py-0.5 rounded-lg text-xs">
+                <span id="enemy-dice-icon" class="text-sm inline-block">🎲</span>
+                <span id="enemy-dice-text" class="font-bold text-rose-300">出目: 4</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- バトルログ・メッセージバー -->
+      <div class="my-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-amber-500/30 text-center min-h-[36px] flex items-center justify-center">
+        <p id="battle-log" class="text-xs font-medium text-amber-200 leading-tight">「SPIN」をタップしてスロットを回そう！</p>
+      </div>
+
+      <!-- 5リール × 3行 スロットマシン本体 -->
+      <div class="rounded-2xl bg-gradient-to-b from-amber-900/30 via-slate-900 to-slate-950 border-2 border-amber-500/50 p-2 shadow-2xl relative">
+        <!-- ラインボーナス説明ミニラベル -->
+        <div class="flex justify-between items-center px-1 mb-1 text-[10px] text-amber-300/80">
+          <span>🎰 5 REELS × 21 CELLS</span>
+          <span>横3つ以上揃いで効果 <strong class="text-amber-300">1.5倍</strong>！</span>
+        </div>
+
+        <!-- 5リールグリッド -->
+        <div id="slot-grid" class="grid grid-cols-5 gap-1.5 p-1.5 rounded-xl bg-black/70 border border-slate-700/80">
+          <!-- JSで5列×3行を生成 -->
+        </div>
+
+        <!-- 今回のスピン集計ステータスバー -->
+        <div class="grid grid-cols-4 gap-1 mt-2 pt-1.5 border-t border-slate-800 text-center">
+          <div class="bg-slate-900/90 rounded-lg py-1 px-1 border border-slate-800">
+            <div class="text-[9px] text-slate-400">⚔️ 攻撃力</div>
+            <div id="turn-atk" class="text-xs font-black text-rose-400">0</div>
+          </div>
+          <div class="bg-slate-900/90 rounded-lg py-1 px-1 border border-slate-800">
+            <div class="text-[9px] text-slate-400">🛡️ 防御力</div>
+            <div id="turn-def" class="text-xs font-black text-sky-400">0</div>
+          </div>
+          <div class="bg-slate-900/90 rounded-lg py-1 px-1 border border-slate-800">
+            <div class="text-[9px] text-slate-400">🧪 毒付与</div>
+            <div id="turn-psn" class="text-xs font-black text-emerald-400">0</div>
+          </div>
+          <div class="bg-slate-900/90 rounded-lg py-1 px-1 border border-slate-800">
+            <div class="text-[9px] text-slate-400">⚡ 麻痺率</div>
+            <div id="turn-stn" class="text-xs font-black text-amber-400">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- プレイヤーステータス＆SPINボタン -->
+      <div class="mt-1.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 p-2.5 flex items-center gap-3 relative">
+        <div id="player-popup-anchor" class="absolute left-12 -top-2 pointer-events-none"></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex justify-between items-center text-xs mb-1">
+            <span class="font-bold text-emerald-300 flex items-center gap-1">🛡️ 冒険者 <span class="text-[10px] text-slate-400">Lv.<span id="player-lv">1</span></span></span>
+            <span class="font-bold text-slate-200"><span id="player-hp">100</span> / <span id="player-max-hp">100</span></span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+            <div id="player-hp-bar" class="h-full bg-gradient-to-r from-emerald-600 to-teal-400 rounded-full transition-all duration-300" style="width: 100%"></div>
+          </div>
+          <div class="flex justify-between items-center mt-1.5 text-[10px] text-slate-400">
+            <span>装備枠: <strong id="battle-equip-count" class="text-amber-300">6</strong>/8個</span>
+            <button onclick="switchTab('equip')" class="text-amber-400 underline">装備変更</button>
+          </div>
+        </div>
+
+        <button id="spin-btn" onclick="handleSpin()" class="btn-gold px-5 py-3.5 rounded-2xl font-cinzel font-black text-base text-slate-950 tracking-wider shrink-0 transition-transform">
+          SPIN!
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. サブゲーム画面（3×3 丸バツ＆宝箱） ==================== -->
+    <section id="view-subgame" class="hidden h-full flex flex-col justify-between p-3.5 overflow-y-auto no-scrollbar">
+      <div class="text-center">
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">TREASURE HUNT</span>
+        <h2 class="text-lg font-black text-slate-100 mt-1">三目並べ・宝箱探索</h2>
+        <p class="text-xs text-slate-400">CPUに勝利して宝箱から装備を手に入れよう！</p>
+      </div>
+
+      <!-- 戦績＆ターン表示 -->
+      <div class="my-2 flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-md bg-sky-500/20 border border-sky-400 text-sky-300 font-black flex items-center justify-center text-sm">○</span>
+          <span class="text-xs font-bold text-slate-200">あなた</span>
+        </div>
+        <div id="ttt-status" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-amber-300 border border-amber-500/30">
+          あなたの番です（○）
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-400">守護者</span>
+          <span class="w-6 h-6 rounded-md bg-rose-500/20 border border-rose-400 text-rose-300 font-black flex items-center justify-center text-sm">×</span>
+        </div>
+      </div>
+
+      <!-- 3×3 ボード -->
+      <div class="my-auto flex flex-col items-center justify-center">
+        <div id="ttt-board" class="grid grid-cols-3 gap-2.5 p-3 rounded-2xl bg-slate-900/95 border-2 border-amber-500/40 shadow-2xl w-full max-w-[310px] aspect-square">
+          <!-- JSで9マス生成 -->
+        </div>
+
+        <!-- リトライ・結果アクションエリア -->
+        <div class="mt-3 h-12 flex items-center justify-center gap-3 w-full">
+          <button id="ttt-reset-btn" onclick="initTicTacToe()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 shadow active:scale-95 transition">
+            🔄 盤面をリセット / 再戦
+          </button>
+          <button id="ttt-open-chest-btn" onclick="triggerChestModal()" class="hidden btn-gold px-5 py-2.5 rounded-xl text-xs font-black text-slate-950 animate-bounce">
+            🎁 宝箱を開ける！
+          </button>
+        </div>
+      </div>
+
+      <!-- 排出確率ガイド -->
+      <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5 text-[11px]">
+        <div class="font-bold text-slate-300 mb-1 flex justify-between">
+          <span>📦 宝箱のレアリティ排出確率</span>
+          <span class="text-slate-400">勝利報酬</span>
+        </div>
+        <div class="grid grid-cols-5 gap-1 text-center text-[10px]">
+          <div class="rounded bg-slate-800/90 py-1 border border-slate-600 text-slate-300">コモン<br><strong>50%</strong></div>
+          <div class="rounded bg-emerald-950/80 py-1 border border-emerald-600 text-emerald-300">アンコモン<br><strong>30%</strong></div>
+          <div class="rounded bg-blue-950/80 py-1 border border-blue-500 text-blue-300">レア<br><strong>10%</strong></div>
+          <div class="rounded bg-purple-950/80 py-1 border border-purple-500 text-purple-300">Sレア<br><strong>8%</strong></div>
+          <div class="rounded bg-amber-950/80 py-1 border border-amber-400 text-amber-300">レジェンド<br><strong>2%</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 装備・設定画面 ==================== -->
+    <section id="view-equip" class="hidden h-full flex flex-col p-3 overflow-y-auto no-scrollbar space-y-3">
+      <!-- スロットリール編成（装備枠最大8個） -->
+      <div class="rounded-2xl bg-slate-900/95 border border-amber-500/40 p-3 shadow-lg">
+        <div class="flex justify-between items-center mb-1.5">
+          <h2 class="text-sm font-black text-amber-300 flex items-center gap-1.5">🎰 スロットリール編成</h2>
+          <span class="text-xs font-bold text-slate-300">装備中: <span id="equip-slot-count" class="text-amber-400">0</span> / 8枠</span>
+        </div>
+        <p class="text-[11px] text-slate-400 mb-2">セットした装備が各リール（全21コマ）に均等配置されます。タップで外せます。</p>
+
+        <!-- 8つの装備スロット -->
+        <div id="equipped-slots-grid" class="grid grid-cols-4 gap-1.5 mb-2.5">
+          <!-- JSで8枠描画 -->
+        </div>
+
+        <!-- 21コマ配列プレビュー（アコーディオンまたは常時ミニ表示） -->
+        <div class="bg-black/50 rounded-xl p-2 border border-slate-800">
+          <div class="flex justify-between items-center text-[10px] text-slate-400 mb-1">
+            <span>📊 1リール（21コマ）配列プレビュー</span>
+            <span id="reel-fill-info" class="text-amber-300">空きマス: 0コマ</span>
+          </div>
+          <div id="reel-21-preview" class="flex flex-wrap gap-1">
+            <!-- 21個のミニアイコン表示 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- インベントリ（所持アイテム一覧） -->
+      <div class="rounded-2xl bg-slate-900/95 border border-slate-700/80 p-3 flex-1 flex flex-col min-h-[240px]">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="text-sm font-bold text-slate-100">🎒 所持アイテム一覧</h3>
+          <span class="text-[10px] text-slate-400">タップで装備に追加</span>
+        </div>
+
+        <!-- 種類フィルタ -->
+        <div class="flex gap-1 mb-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button onclick="setInvFilter('all')" data-filter="all" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 shrink-0">すべて</button>
+          <button onclick="setInvFilter('weapon')" data-filter="weapon" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0">⚔️ 武器</button>
+          <button onclick="setInvFilter('shield')" data-filter="shield" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0">🛡️ 盾</button>
+          <button onclick="setInvFilter('poison')" data-filter="poison" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0">🧪 毒</button>
+          <button onclick="setInvFilter('arrow')" data-filter="arrow" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0">⚡ 麻痺矢</button>
+        </div>
+
+        <!-- アイテムリスト -->
+        <div id="inventory-list" class="grid grid-cols-2 gap-2 overflow-y-auto no-scrollbar max-h-[260px] pr-0.5">
+          <!-- JSで所持アイテム描画 -->
+        </div>
+      </div>
+
+      <!-- 設定・デバッグ・リセット -->
+      <div class="rounded-2xl bg-slate-900/95 border border-slate-700/80 p-3 space-y-2.5">
+        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">⚙️ ゲーム設定</h3>
+
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-200">効果音（SE）</span>
+          <button id="set-sound-btn" onclick="toggleSound()" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold text-xs">ON</button>
+        </div>
+
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-200">スロット回転スピード</span>
+          <button id="set-speed-btn" onclick="toggleSpeed()" class="px-3 py-1 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 font-bold text-xs">標準</button>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+          <button onclick="debugGiveChest()" class="px-3 py-1.5 rounded-lg bg-indigo-950/90 border border-indigo-500/50 text-indigo-300 text-[11px] font-bold active:scale-95">
+            🎁 テスト用宝箱を開封
+          </button>
+          <button onclick="confirmResetData()" class="px-3 py-1.5 rounded-lg bg-rose-950/80 border border-rose-700/60 text-rose-300 text-[11px] font-bold active:scale-95">
+            🗑️ データ初期化
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ボトムナビゲーションタブ -->
+  <nav class="bg-slate-950 border-t border-amber-500/30 px-2 py-1.5 grid grid-cols-3 gap-1.5 shrink-0 z-20">
+    <button onclick="switchTab('subgame')" id="tab-subgame" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition">
+      <span class="text-lg leading-none">⭕</span>
+      <span class="text-[11px] font-bold mt-1">丸バツ探索</span>
+    </button>
+    <button onclick="switchTab('battle')" id="tab-battle" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 transition">
+      <span class="text-lg leading-none">🎰</span>
+      <span class="text-[11px] font-bold mt-1">スロットバトル</span>
+    </button>
+    <button onclick="switchTab('equip')" id="tab-equip" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition">
+      <span class="text-lg leading-none">🎒</span>
+      <span class="text-[11px] font-bold mt-1">装備・設定</span>
+    </button>
+  </nav>
+
+  <!-- ==================== モーダル：宝箱開封演出 ==================== -->
+  <div id="chest-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[350px] rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400/70 p-6 text-center shadow-2xl relative overflow-hidden">
+      <div id="chest-glow" class="absolute inset-0 opacity-25 pointer-events-none bg-radial from-amber-400 to-transparent"></div>
+
+      <h3 id="chest-modal-title" class="font-cinzel text-lg font-black text-amber-300 tracking-wide">TREASURE CHEST</h3>
+      <p id="chest-modal-sub" class="text-xs text-slate-300 mt-1">宝箱をタップして開封しよう！</p>
+
+      <!-- 未開封状態 -->
+      <div id="chest-closed-view" onclick="openChestAnimation()" class="my-7 cursor-pointer flex flex-col items-center">
+        <div class="w-28 h-28 rounded-3xl bg-amber-500/10 border-2 border-amber-400/50 flex items-center justify-center shadow-inner animate-chest-shake">
+          <span class="text-6xl">🧰</span>
+        </div>
+        <span class="mt-3 px-4 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black animate-pulse">TAP TO OPEN!</span>
+      </div>
+
+      <!-- 開封結果表示 -->
+      <div id="chest-opened-view" class="hidden my-4 flex flex-col items-center">
+        <div id="reward-rarity-badge" class="px-3 py-0.5 rounded-full text-xs font-black tracking-wider mb-2 border">
+          LEGENDARY
+        </div>
+        <div id="reward-card" class="w-32 h-32 rounded-2xl border-2 flex flex-col items-center justify-center p-2 mb-3">
+          <span id="reward-icon" class="text-5xl mb-1">🗡️</span>
+          <span id="reward-stat" class="text-xs font-black">攻撃力 +80</span>
+        </div>
+        <h4 id="reward-name" class="text-base font-black text-white">エクスカリバー</h4>
+        <p id="reward-desc" class="text-xs text-slate-400 mt-1">インベントリに追加されました！</p>
+
+        <button onclick="closeChestModal()" class="mt-5 w-full btn-gold py-2.5 rounded-xl font-black text-sm text-slate-950">
+          受け取る
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：バトル勝敗・確認・ヘルプ ==================== -->
+  <div id="dialog-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[350px] rounded-2xl bg-slate-900 border border-amber-500/50 p-5 text-center shadow-2xl">
+      <div id="dialog-icon" class="text-4xl mb-2">🏆</div>
+      <h3 id="dialog-title" class="text-base font-black text-amber-300">タイトル</h3>
+      <div id="dialog-body" class="text-xs text-slate-300 mt-2 leading-relaxed max-h-[60vh] overflow-y-auto text-left"></div>
+      <div id="dialog-actions" class="mt-4 flex gap-2 justify-center"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. マスターデータ定義（全20種アイテム・レアリティ・敵モンスター）
+ * ============================================================================
+ */
+const RARITIES = {
+  common:     { id: 'common',     name: 'コモン',       short: 'C',  rate: 50, colorClass: 'rarity-common',     badgeClass: 'bg-slate-700 text-slate-200 border-slate-500' },
+  uncommon:   { id: 'uncommon',   name: 'アンコモン',   short: 'UC', rate: 30, colorClass: 'rarity-uncommon',   badgeClass: 'bg-emerald-900 text-emerald-200 border-emerald-500' },
+  rare:       { id: 'rare',       name: 'レア',         short: 'R',  rate: 10, colorClass: 'rarity-rare',       badgeClass: 'bg-blue-900 text-blue-200 border-blue-400' },
+  super_rare: { id: 'super_rare', name: 'スーパーレア', short: 'SR', rate: 8,  colorClass: 'rarity-super_rare', badgeClass: 'bg-purple-900 text-purple-200 border-purple-400' },
+  legendary:  { id: 'legendary',  name: 'レジェンダリー', short: 'LR', rate: 2,  colorClass: 'rarity-legendary',  badgeClass: 'bg-amber-800 text-amber-200 border-amber-300' }
+};
+
+// 全20種アイテム（4種類 × 5レアリティ）
+const ITEMS_DB = [
+  // 1. 武器（攻撃力加算）
+  { id: 'wpn_c',  type: 'weapon', rarity: 'common',     name: '錆びた短剣',       icon: '🗡️', value: 10, desc: '攻撃力 +10' },
+  { id: 'wpn_uc', type: 'weapon', rarity: 'uncommon',   name: '鋼鉄のロングソード', icon: '⚔️', value: 20, desc: '攻撃力 +20' },
+  { id: 'wpn_r',  type: 'weapon', rarity: 'rare',       name: '白銀の戦斧',       icon: '🪓', value: 35, desc: '攻撃力 +35' },
+  { id: 'wpn_sr', type: 'weapon', rarity: 'super_rare', name: '紅蓮の魔剣',       icon: '🔥', value: 55, desc: '攻撃力 +55' },
+  { id: 'wpn_lr', type: 'weapon', rarity: 'legendary',  name: '聖剣エクスカリバー', icon: '👑', value: 80, desc: '攻撃力 +80' },
+
+  // 2. 盾（防御力加算）
+  { id: 'shd_c',  type: 'shield', rarity: 'common',     name: '木のバックラー',   icon: '🪵', value: 5,  desc: '防御力 +5' },
+  { id: 'shd_uc', type: 'shield', rarity: 'uncommon',   name: '鉄のラウンドシールド', icon: '🛡️', value: 10, desc: '防御力 +10' },
+  { id: 'shd_r',  type: 'shield', rarity: 'rare',       name: '騎士のタワーシールド', icon: '🔰', value: 18, desc: '防御力 +18' },
+  { id: 'shd_sr', type: 'shield', rarity: 'super_rare', name: '竜鱗の大盾',       icon: '🐉', value: 28, desc: '防御力 +28' },
+  { id: 'shd_lr', type: 'shield', rarity: 'legendary',  name: '神盾イージス',     icon: '✨', value: 40, desc: '防御力 +40' },
+
+  // 3. 毒（3ターン継続ダメージ = 武器の約1/10）
+  { id: 'psn_c',  type: 'poison', rarity: 'common',     name: '弱毒の小瓶',       icon: '🧪', value: 1,  desc: '毒 1ダメ/3T' },
+  { id: 'psn_uc', type: 'poison', rarity: 'uncommon',   name: '毒蛇の牙',         icon: '🐍', value: 2,  desc: '毒 2ダメ/3T' },
+  { id: 'psn_r',  type: 'poison', rarity: 'rare',       name: '猛毒の霧薬',       icon: '☠️', value: 4,  desc: '毒 4ダメ/3T' },
+  { id: 'psn_sr', type: 'poison', rarity: 'super_rare', name: 'ワイバーン毒液',   icon: '🟣', value: 6,  desc: '毒 6ダメ/3T' },
+  { id: 'psn_lr', type: 'poison', rarity: 'legendary',  name: 'ヒュドラの劇毒',   icon: '☣️', value: 8,  desc: '毒 8ダメ/3T' },
+
+  // 4. 麻痺矢（確率で敵の攻撃を無効化）
+  { id: 'arw_c',  type: 'arrow',  rarity: 'common',     name: '痺れ矢',           icon: '🏹', value: 10, desc: '麻痺率 10%' },
+  { id: 'arw_uc', type: 'arrow',  rarity: 'uncommon',   name: '帯電の矢',         icon: '⚡', value: 20, desc: '麻痺率 20%' },
+  { id: 'arw_r',  type: 'arrow',  rarity: 'rare',       name: '雷鳴の矢',         icon: '🌩️', value: 30, desc: '麻痺率 30%' },
+  { id: 'arw_sr', type: 'arrow',  rarity: 'super_rare', name: '紫電の魔矢',       icon: '🔱', value: 40, desc: '麻痺率 40%' },
+  { id: 'arw_lr', type: 'arrow',  rarity: 'legendary',  name: '神罰の雷矢',       icon: '🌠', value: 50, desc: '麻痺率 50%' }
+];
+
+const ITEM_MAP = Object.fromEntries(ITEMS_DB.map(item => [item.id, item]));
+
+// 敵モンスターのテンプレート（ステージに応じてスケーリング）
+const ENEMY_TEMPLATES = [
+  { name: 'ゴブリン斥候',     emoji: '👺', baseHp: 55,  baseAtk: 4 },
+  { name: 'スケルトン剣士',   emoji: '💀', baseHp: 80,  baseAtk: 7 },
+  { name: 'オークの重戦士',   emoji: '👹', baseHp: 115, baseAtk: 10 },
+  { name: 'ダークメイジ',     emoji: '🧙‍♂️', baseHp: 145, baseAtk: 14 },
+  { name: 'ミノタウロス',     emoji: '🐂', baseHp: 190, baseAtk: 18 },
+  { name: 'ヘルハウンド',     emoji: '🐺', baseHp: 235, baseAtk: 22 },
+  { name: 'リッチロード',     emoji: '🧛', baseHp: 290, baseAtk: 27 },
+  { name: 'レッドドラゴン',   emoji: '🐲', baseHp: 360, baseAtk: 33 },
+  { name: '深淵の魔王',       emoji: '👿', baseHp: 450, baseAtk: 40 }
+];
+
+// 周回ごとの接尾辞（2周目〜10周目）
+const LOOP_SUFFIXES = [
+  '',
+  '〈レベル2〉',
+  '〈ちょいやば〉',
+  '〈エリート〉',
+  '〈変異体〉',
+  '〈ボス〉',
+  '〈異世界〉',
+  '〈真〉',
+  '〈神界〉',
+  '〈母お墨付き〉'
+];
+
+/**
+ * ============================================================================
+ * 2. Web Audio API 効果音エンジン
+ * ============================================================================
+ */
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+  playTone(freq, type = 'sine', duration = 0.1, vol = 0.12, delay = 0) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (e) {}
+  }
+  tap() { this.playTone(520, 'triangle', 0.06, 0.08); }
+  reelStop(idx) { this.playTone(260 + idx * 55, 'square', 0.08, 0.09); }
+  lineMatch() {
+    this.playTone(587.33, 'triangle', 0.12, 0.14, 0);
+    this.playTone(880, 'triangle', 0.2, 0.14, 0.09);
+  }
+  attack() {
+    this.playTone(180, 'sawtooth', 0.12, 0.15, 0);
+    this.playTone(110, 'square', 0.15, 0.15, 0.06);
+  }
+  damage() {
+    this.playTone(130, 'sawtooth', 0.22, 0.18, 0);
+    this.playTone(90, 'sawtooth', 0.25, 0.18, 0.08);
+  }
+  shield() {
+    this.playTone(440, 'sine', 0.1, 0.12, 0);
+    this.playTone(660, 'sine', 0.15, 0.12, 0.06);
+  }
+  stun() {
+    this.playTone(980, 'square', 0.07, 0.1, 0);
+    this.playTone(1320, 'square', 0.12, 0.1, 0.06);
+  }
+  winFanfare() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, i) => this.playTone(n, 'triangle', 0.22, 0.15, i * 0.1));
+  }
+  chestOpen(rarity) {
+    if (rarity === 'legendary' || rarity === 'super_rare') {
+      const notes = [440, 554.37, 659.25, 880, 1108.73, 1318.5];
+      notes.forEach((n, i) => this.playTone(n, 'triangle', 0.28, 0.16, i * 0.07));
+    } else {
+      this.playTone(523.25, 'sine', 0.15, 0.14, 0);
+      this.playTone(783.99, 'sine', 0.25, 0.14, 0.1);
+    }
+  }
+}
+const sfx = new SoundEngine();
+
+/**
+ * ============================================================================
+ * 3. ゲーム状態管理 & オートセーブ (localStorage)
+ * ============================================================================
+ */
+const STORAGE_KEY = 'reel_and_cross_save_v1';
+const MAX_EQUIP_SLOTS = 8;
+const REEL_LENGTH = 21;
+
+const defaultState = () => ({
+  stage: 1,
+  wins: 0,
+  player: {
+    lv: 1,
+    hp: 100,
+    maxHp: 100
+  },
+  // 所持アイテム { itemId: count }
+  inventory: {
+    wpn_c: 2,
+    shd_c: 2,
+    psn_c: 1,
+    arw_c: 1
+  },
+  // 装備中のアイテムID配列（最大8枠）
+  equipped: ['wpn_c', 'wpn_c', 'shd_c', 'shd_c', 'psn_c', 'arw_c'],
+  settings: {
+    sound: true,
+    fastSpin: false
+  }
+});
+
+let gameState = defaultState();
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      gameState = {
+        ...defaultState(),
+        ...parsed,
+        player: { ...defaultState().player, ...(parsed.player || {}) },
+        settings: { ...defaultState().settings, ...(parsed.settings || {}) }
+      };
+    }
+  } catch (e) {
+    console.warn('セーブデータの読み込みに失敗しました:', e);
+  }
+  sfx.enabled = gameState.settings.sound;
+}
+
+function saveGame() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+  } catch (e) {
+    console.warn('セーブデータの保存に失敗しました:', e);
+  }
+}
+
+/**
+ * 装備配列から1リール（21コマ）の配列を生成する
+ * 装備されたアイテムを21コマの中に均等配置し、残りの枠は「空きマス(null)」で埋める
+ */
+function build21ReelStrip() {
+  const strip = new Array(REEL_LENGTH).fill(null);
+  const eq = gameState.equipped;
+  if (!eq || eq.length === 0) return strip;
+
+  // 各装備アイテムを21コマの中に均等分散配置（1枠あたり2コマずつ＋余り）
+  // 装備数が多いほど21コマ中のヒット率が上がる設計
+  const copiesPerSlot = Math.floor(REEL_LENGTH / eq.length);
+  const extra = REEL_LENGTH % eq.length;
+
+  const pool = [];
+  eq.forEach((itemId, idx) => {
+    // 1装備あたり最低2コマ（最大8装備なら16コマがアイテム、5コマがハズレ空きマス）
+    const count = Math.min(3, copiesPerSlot + (idx < extra ? 1 : 0));
+    for (let c = 0; c < count; c++) {
+      if (pool.length < REEL_LENGTH) pool.push(itemId);
+    }
+  });
+  while (pool.length < REEL_LENGTH) {
+    pool.push(null);
+  }
+
+  // 均等に散らばるようにインターリーブ配置
+  const step = 8;
+  let pos = 0;
+  for (let i = 0; i < REEL_LENGTH; i++) {
+    while (strip[pos] !== null && strip[pos] !== undefined) {
+      pos = (pos + 1) % REEL_LENGTH;
+    }
+    strip[pos] = pool[i];
+    pos = (pos + step) % REEL_LENGTH;
+  }
+  return strip;
+}
+
+/**
+ * ============================================================================
+ * 4. 画面切り替え（タブナビゲーション）＆ 共通UI更新
+ * ============================================================================
+ */
+let currentTab = 'battle';
+
+function switchTab(tabName) {
+  if (isSpinning) return; // スピン中は移動制限
+  sfx.tap();
+  currentTab = tabName;
+
+  ['subgame', 'battle', 'equip'].forEach(t => {
+    const view = document.getElementById(`view-${t}`);
+    const btn = document.getElementById(`tab-${t}`);
+    if (t === tabName) {
+      view.classList.remove('hidden');
+      btn.classList.add('bg-amber-500/20', 'text-amber-300', 'border', 'border-amber-500/40');
+      btn.classList.remove('text-slate-400');
+    } else {
+      view.classList.add('hidden');
+      btn.classList.remove('bg-amber-500/20', 'text-amber-300', 'border', 'border-amber-500/40');
+      btn.classList.add('text-slate-400');
+    }
+  });
+
+  if (tabName === 'equip') {
+    renderEquipScreen();
+  } else if (tabName === 'battle') {
+    updateBattleUI();
+  }
+}
+
+function updateHeaderAndSettingsUI() {
+  document.getElementById('hdr-stage').textContent = gameState.stage;
+  document.getElementById('hdr-wins').textContent = gameState.wins;
+  document.getElementById('hdr-sound-icon').textContent = gameState.settings.sound ? '🔊' : '🔇';
+
+  const setSoundBtn = document.getElementById('set-sound-btn');
+  if (setSoundBtn) {
+    setSoundBtn.textContent = gameState.settings.sound ? 'ON' : 'OFF';
+    setSoundBtn.className = gameState.settings.sound
+      ? 'px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold text-xs'
+      : 'px-3 py-1 rounded-lg bg-slate-700 text-slate-300 font-bold text-xs';
+  }
+
+  const setSpeedBtn = document.getElementById('set-speed-btn');
+  if (setSpeedBtn) {
+    setSpeedBtn.textContent = gameState.settings.fastSpin ? '高速 ⚡' : '標準';
+  }
+}
+
+function toggleSound() {
+  gameState.settings.sound = !gameState.settings.sound;
+  sfx.enabled = gameState.settings.sound;
+  if (sfx.enabled) sfx.tap();
+  saveGame();
+  updateHeaderAndSettingsUI();
+}
+
+function toggleSpeed() {
+  sfx.tap();
+  gameState.settings.fastSpin = !gameState.settings.fastSpin;
+  saveGame();
+  updateHeaderAndSettingsUI();
+}
+
+/**
+ * ============================================================================
+ * 5. サブゲーム（3×3 丸バツゲーム＆宝箱ガチャ）
+ * ============================================================================
+ */
+let tttBoard = Array(9).fill(null); // 'O' | 'X' | null
+let tttTurn = 'O';
+let tttGameOver = false;
+let pendingChestWon = false;
+
+const WIN_LINES = [
+  [0,1,2], [3,4,5], [6,7,8],
+  [0,3,6], [1,4,7], [2,5,8],
+  [0,4,8], [2,4,6]
+];
+
+function initTicTacToe() {
+  sfx.tap();
+  tttBoard = Array(9).fill(null);
+  tttTurn = 'O';
+  tttGameOver = false;
+  pendingChestWon = false;
+
+  document.getElementById('ttt-open-chest-btn').classList.add('hidden');
+  document.getElementById('ttt-status').textContent = 'あなたの番です（○）';
+  document.getElementById('ttt-status').className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-amber-300 border border-amber-500/30';
+  renderTicTacToeBoard();
+}
+
+function renderTicTacToeBoard(winIndices = []) {
+  const boardEl = document.getElementById('ttt-board');
+  boardEl.innerHTML = '';
+
+  tttBoard.forEach((cell, idx) => {
+    const isWinCell = winIndices.includes(idx);
+    const btn = document.createElement('button');
+    btn.className = `rounded-xl flex items-center justify-center text-4xl font-black transition-all duration-150 border-2 ${
+      isWinCell
+        ? 'bg-amber-500/30 border-amber-400 scale-105 shadow-lg'
+        : 'bg-slate-800/90 border-slate-700/80 active:scale-95 hover:bg-slate-800'
+    }`;
+    if (cell === 'O') {
+      btn.innerHTML = '<span class="text-sky-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.6)]">○</span>';
+    } else if (cell === 'X') {
+      btn.innerHTML = '<span class="text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.6)]">×</span>';
+    }
+    btn.onclick = () => handleTttCellClick(idx);
+    boardEl.appendChild(btn);
+  });
+}
+
+function handleTttCellClick(idx) {
+  if (tttGameOver || tttTurn !== 'O' || tttBoard[idx] !== null) return;
+
+  sfx.tap();
+  tttBoard[idx] = 'O';
+  renderTicTacToeBoard();
+
+  const winLine = checkTttWinner('O');
+  if (winLine) {
+    finishTttGame('O', winLine);
+    return;
+  }
+  if (!tttBoard.includes(null)) {
+    finishTttGame('DRAW');
+    return;
+  }
+
+  // CPUのターンへ
+  tttTurn = 'X';
+  document.getElementById('ttt-status').textContent = '守護者が思考中...';
+  setTimeout(cpuTttMove, 380);
+}
+
+/**
+ * 適度に賢く、プレイヤーが勝ちやすいバランスのCPU AI
+ * - リーチがあれば70%の確率で止め/勝ちに行く（30%は見逃してくれる）
+ * - それ以外は中央→角→ランダム
+ */
+function cpuTttMove() {
+  if (tttGameOver) return;
+  const emptyIndices = tttBoard.map((v, i) => v === null ? i : null).filter(v => v !== null);
+  if (emptyIndices.length === 0) return;
+
+  let chosen = null;
+
+  // 1. CPU自身がリーチなら70%で勝ちに行く
+  if (Math.random() < 0.7) {
+    chosen = findWinningMove('X');
+  }
+  // 2. プレイヤーがリーチなら65%でブロックする（35%の隙を作る）
+  if (chosen === null && Math.random() < 0.65) {
+    chosen = findWinningMove('O');
+  }
+  // 3. 中央が空いていれば50%で取る
+  if (chosen === null && tttBoard[4] === null && Math.random() < 0.5) {
+    chosen = 4;
+  }
+  // 4. ランダム空きマス
+  if (chosen === null) {
+    chosen = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+  }
+
+  sfx.tap();
+  tttBoard[chosen] = 'X';
+  renderTicTacToeBoard();
+
+  const winLine = checkTttWinner('X');
+  if (winLine) {
+    finishTttGame('X', winLine);
+    return;
+  }
+  if (!tttBoard.includes(null)) {
+    finishTttGame('DRAW');
+    return;
+  }
+
+  tttTurn = 'O';
+  document.getElementById('ttt-status').textContent = 'あなたの番です（○）';
+}
+
+function findWinningMove(player) {
+  for (const [a, b, c] of WIN_LINES) {
+    const vals = [tttBoard[a], tttBoard[b], tttBoard[c]];
+    if (vals.filter(v => v === player).length === 2 && vals.includes(null)) {
+      if (tttBoard[a] === null) return a;
+      if (tttBoard[b] === null) return b;
+      if (tttBoard[c] === null) return c;
+    }
+  }
+  return null;
+}
+
+function checkTttWinner(player) {
+  for (const line of WIN_LINES) {
+    if (line.every(idx => tttBoard[idx] === player)) return line;
+  }
+  return null;
+}
+
+function finishTttGame(result, winLine = []) {
+  tttGameOver = true;
+  renderTicTacToeBoard(winLine);
+  const statusEl = document.getElementById('ttt-status');
+
+  if (result === 'O') {
+    sfx.winFanfare();
+    gameState.wins += 1;
+    saveGame();
+    updateHeaderAndSettingsUI();
+
+    statusEl.textContent = '🎉 勝利！宝箱を発見した！';
+    statusEl.className = 'text-xs font-black px-3 py-1 rounded-full bg-amber-500 text-slate-950';
+    pendingChestWon = true;
+    document.getElementById('ttt-open-chest-btn').classList.remove('hidden');
+
+    // 少し間をおいて自動で宝箱モーダルを表示
+    setTimeout(() => {
+      if (pendingChestWon) triggerChestModal();
+    }, 650);
+  } else if (result === 'X') {
+    sfx.damage();
+    statusEl.textContent = '💀 敗北... 再戦しよう！';
+    statusEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-950 text-rose-300 border border-rose-600';
+  } else {
+    statusEl.textContent = '🤝 引き分け！もう一度勝負！';
+    statusEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-600';
+  }
+}
+
+/**
+ * 宝箱ガチャ抽選＆開封演出
+ * 確率: コモン50%, アンコモン30%, レア10%, スーパーレア8%, レジェンダリー2%
+ */
+let currentRewardItem = null;
+
+function rollChestItem() {
+  const rand = Math.random() * 100;
+  let chosenRarity = 'common';
+  if (rand < 2) {
+    chosenRarity = 'legendary';      // 2%
+  } else if (rand < 10) {
+    chosenRarity = 'super_rare';     // 8% (2 + 8 = 10)
+  } else if (rand < 20) {
+    chosenRarity = 'rare';           // 10% (10 + 10 = 20)
+  } else if (rand < 50) {
+    chosenRarity = 'uncommon';       // 30% (20 + 30 = 50)
+  } else {
+    chosenRarity = 'common';         // 50% (50 ~ 100)
+  }
+
+  const candidates = ITEMS_DB.filter(item => item.rarity === chosenRarity);
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+function triggerChestModal() {
+  pendingChestWon = false;
+  document.getElementById('ttt-open-chest-btn').classList.add('hidden');
+
+  currentRewardItem = rollChestItem();
+  document.getElementById('chest-closed-view').classList.remove('hidden');
+  document.getElementById('chest-opened-view').classList.add('hidden');
+  document.getElementById('chest-modal-title').textContent = 'TREASURE CHEST';
+  document.getElementById('chest-modal-sub').textContent = '宝箱をタップして開封しよう！';
+  document.getElementById('chest-modal').classList.remove('hidden');
+}
+
+function openChestAnimation() {
+  if (!currentRewardItem) return;
+  const item = currentRewardItem;
+  const rar = RARITIES[item.rarity];
+
+  sfx.chestOpen(item.rarity);
+
+  // インベントリへ追加
+  gameState.inventory[item.id] = (gameState.inventory[item.id] || 0) + 1;
+  saveGame();
+
+  // UI更新
+  document.getElementById('chest-closed-view').classList.add('hidden');
+  document.getElementById('chest-opened-view').classList.remove('hidden');
+  document.getElementById('chest-modal-title').textContent = 'ITEM GET!';
+  document.getElementById('chest-modal-sub').textContent = '新たな装備を獲得した！';
+
+  const badge = document.getElementById('reward-rarity-badge');
+  badge.textContent = rar.name;
+  badge.className = `px-3 py-0.5 rounded-full text-xs font-black tracking-wider mb-2 border ${rar.badgeClass}`;
+
+  const card = document.getElementById('reward-card');
+  card.className = `w-32 h-32 rounded-2xl border-2 flex flex-col items-center justify-center p-2 mb-3 ${rar.colorClass}`;
+
+  document.getElementById('reward-icon').textContent = item.icon;
+  document.getElementById('reward-stat').textContent = item.desc;
+  document.getElementById('reward-name').textContent = item.name;
+}
+
+function closeChestModal() {
+  sfx.tap();
+  document.getElementById('chest-modal').classList.add('hidden');
+  currentRewardItem = null;
+  if (currentTab === 'equip') renderEquipScreen();
+}
+
+function debugGiveChest() {
+  sfx.tap();
+  triggerChestModal();
+}
+
+/**
+ * ============================================================================
+ * 6. 装備・設定画面ロジック
+ * ============================================================================
+ */
+let currentInvFilter = 'all';
+
+function setInvFilter(filter) {
+  sfx.tap();
+  currentInvFilter = filter;
+  document.querySelectorAll('.inv-filter-btn').forEach(btn => {
+    if (btn.dataset.filter === filter) {
+      btn.className = 'inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 shrink-0';
+    } else {
+      btn.className = 'inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0';
+    }
+  });
+  renderInventoryList();
+}
+
+function renderEquipScreen() {
+  // 1. 8つの装備枠描画
+  const slotsGrid = document.getElementById('equipped-slots-grid');
+  slotsGrid.innerHTML = '';
+  document.getElementById('equip-slot-count').textContent = gameState.equipped.length;
+
+  for (let i = 0; i < MAX_EQUIP_SLOTS; i++) {
+    const itemId = gameState.equipped[i];
+    const slotBtn = document.createElement('button');
+
+    if (itemId && ITEM_MAP[itemId]) {
+      const item = ITEM_MAP[itemId];
+      const rar = RARITIES[item.rarity];
+      slotBtn.className = `h-16 rounded-xl border-2 p-1 flex flex-col items-center justify-center relative transition active:scale-95 ${rar.colorClass}`;
+      slotBtn.innerHTML = `
+        <span class="absolute top-0.5 right-1 text-[9px] opacity-80">✕</span>
+        <span class="text-xl leading-none">${item.icon}</span>
+        <span class="text-[9px] font-bold truncate w-full text-center mt-1">${item.name}</span>
+      `;
+      slotBtn.onclick = () => unequipSlot(i);
+    } else {
+      slotBtn.className = 'h-16 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 flex flex-col items-center justify-center text-slate-600';
+      slotBtn.innerHTML = `<span class="text-xs">+</span><span class="text-[9px]">空き枠</span>`;
+    }
+    slotsGrid.appendChild(slotBtn);
+  }
+
+  // 2. 21コマ配列プレビュー描画
+  const strip = build21ReelStrip();
+  const previewEl = document.getElementById('reel-21-preview');
+  previewEl.innerHTML = '';
+  let emptyCount = 0;
+
+  strip.forEach(itemId => {
+    const cell = document.createElement('div');
+    if (itemId && ITEM_MAP[itemId]) {
+      const item = ITEM_MAP[itemId];
+      const rar = RARITIES[item.rarity];
+      cell.className = `w-6 h-6 rounded border flex items-center justify-center text-xs ${rar.colorClass}`;
+      cell.textContent = item.icon;
+    } else {
+      emptyCount++;
+      cell.className = 'w-6 h-6 rounded border border-slate-800 bg-slate-950 flex items-center justify-center text-[9px] text-slate-600';
+      cell.textContent = '・';
+    }
+    previewEl.appendChild(cell);
+  });
+  document.getElementById('reel-fill-info').textContent = `アイテム: ${21 - emptyCount}コマ / 空き: ${emptyCount}コマ`;
+
+  // 3. インベントリ一覧描画
+  renderInventoryList();
+}
+
+function renderInventoryList() {
+  const listEl = document.getElementById('inventory-list');
+  listEl.innerHTML = '';
+
+  // 装備中の各アイテム使用数をカウント
+  const usedCounts = {};
+  gameState.equipped.forEach(id => {
+    usedCounts[id] = (usedCounts[id] || 0) + 1;
+  });
+
+  // レアリティ順（高→低）にソートして表示
+  const rarityOrder = { legendary: 5, super_rare: 4, rare: 3, uncommon: 2, common: 1 };
+  const ownedItems = ITEMS_DB
+    .filter(item => (gameState.inventory[item.id] || 0) > 0)
+    .filter(item => currentInvFilter === 'all' || item.type === currentInvFilter)
+    .sort((a, b) => rarityOrder[b.rarity] - rarityOrder[a.rarity]);
+
+  if (ownedItems.length === 0) {
+    listEl.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-500">該当する所持アイテムがありません。<br>丸バツゲームに勝って宝箱を開けよう！</div>`;
+    return;
+  }
+
+  ownedItems.forEach(item => {
+    const total = gameState.inventory[item.id] || 0;
+    const used = usedCounts[item.id] || 0;
+    const avail = total - used;
+    const rar = RARITIES[item.rarity];
+
+    const card = document.createElement('button');
+    card.className = `rounded-xl border p-2 text-left flex items-center gap-2 transition active:scale-95 relative ${rar.colorClass} ${avail <= 0 ? 'opacity-50' : ''}`;
+    card.innerHTML = `
+      <div class="w-9 h-9 rounded-lg bg-black/30 flex items-center justify-center text-xl shrink-0">${item.icon}</div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[9px] font-black px-1 rounded bg-black/40">${rar.short}</span>
+          <span class="text-[10px] font-bold">残 ${avail}/${total}</span>
+        </div>
+        <div class="text-[11px] font-bold truncate mt-0.5">${item.name}</div>
+        <div class="text-[10px] opacity-90">${item.desc}</div>
+      </div>
+    `;
+    card.onclick = () => equipItem(item.id);
+    listEl.appendChild(card);
+  });
+}
+
+function equipItem(itemId) {
+  if (gameState.equipped.length >= MAX_EQUIP_SLOTS) {
+    sfx.damage();
+    showSimpleDialog('⚠️ 装備枠がいっぱいです', '装備枠は最大8個までです。上の装備枠をタップして外してからセットしてください。');
+    return;
+  }
+  const total = gameState.inventory[itemId] || 0;
+  const used = gameState.equipped.filter(id => id === itemId).length;
+  if (used >= total) {
+    sfx.damage();
+    showSimpleDialog('⚠️ 所持数上限', 'このアイテムはすべて装備中です。丸バツゲームの宝箱でさらに集めましょう！');
+    return;
+  }
+
+  sfx.tap();
+  gameState.equipped.push(itemId);
+  saveGame();
+  renderEquipScreen();
+}
+
+function unequipSlot(slotIndex) {
+  sfx.tap();
+  gameState.equipped.splice(slotIndex, 1);
+  saveGame();
+  renderEquipScreen();
+}
+
+function confirmResetData() {
+  sfx.tap();
+  showDialog(
+    '🗑️',
+    'セーブデータの初期化',
+    'ステージ進行度や集めた装備アイテムがすべて初期状態に戻ります。よろしいですか？',
+    [
+      { text: 'キャンセル', class: 'px-4 py-2 rounded-xl bg-slate-700 text-xs font-bold text-slate-200', onClick: closeDialog },
+      {
+        text: '初期化する',
+        class: 'px-4 py-2 rounded-xl bg-rose-600 text-xs font-bold text-white',
+        onClick: () => {
+          localStorage.removeItem(STORAGE_KEY);
+          gameState = defaultState();
+          saveGame();
+          sfx.enabled = true;
+          initBattleEnemy();
+          initTicTacToe();
+          updateHeaderAndSettingsUI();
+          renderEquipScreen();
+          updateBattleUI();
+          closeDialog();
+        }
+      }
+    ]
+  );
+}
+
+/**
+ * ============================================================================
+ * 7. メインゲーム（5リール × 21コマ スロットバトル）
+ * ============================================================================
+ */
+let enemyState = {
+  name: '',
+  emoji: '',
+  hp: 60,
+  maxHp: 60,
+  baseAtk: 4,
+  poisonDmg: 0,
+  poisonTurns: 0,
+  isStunned: false
+};
+
+// 現在表示中の5リール×3行（[reel0..4][row0..2]）
+let currentSlotMatrix = Array.from({ length: 5 }, () => [null, null, null]);
+let isSpinning = false;
+
+function initBattleEnemy() {
+  const stg = gameState.stage;
+  const tpl = ENEMY_TEMPLATES[(stg - 1) % ENEMY_TEMPLATES.length];
+  const loopIndex = Math.floor((stg - 1) / ENEMY_TEMPLATES.length);
+  const loopMult = 1 + loopIndex * 0.85;
+  const stageScale = 1 + (stg - 1) * 0.18;
+
+  const maxHp = Math.round(tpl.baseHp * stageScale * loopMult);
+  const baseAtk = Math.round(tpl.baseAtk * (1 + (stg - 1) * 0.12) * loopMult);
+  const suffix = LOOP_SUFFIXES[Math.min(loopIndex, LOOP_SUFFIXES.length - 1)] || '';
+
+  enemyState = {
+    name: `${tpl.name}${suffix}`,
+    emoji: tpl.emoji,
+    hp: maxHp,
+    maxHp: maxHp,
+    baseAtk: baseAtk,
+    poisonDmg: 0,
+    poisonTurns: 0,
+    isStunned: false
+  };
+
+  // 初期表示用のスロット盤面を生成
+  const strip = build21ReelStrip();
+  for (let r = 0; r < 5; r++) {
+    const startIdx = Math.floor(Math.random() * REEL_LENGTH);
+    currentSlotMatrix[r] = [
+      strip[startIdx % REEL_LENGTH],
+      strip[(startIdx + 1) % REEL_LENGTH],
+      strip[(startIdx + 2) % REEL_LENGTH]
+    ];
+  }
+}
+
+function updateBattleUI(highlightCells = []) {
+  document.getElementById('battle-stage').textContent = gameState.stage;
+  document.getElementById('enemy-name').textContent = enemyState.name;
+  document.getElementById('enemy-emoji').textContent = enemyState.emoji;
+  document.getElementById('enemy-base-atk').textContent = enemyState.baseAtk;
+  document.getElementById('enemy-hp').textContent = Math.max(0, enemyState.hp);
+  document.getElementById('enemy-max-hp').textContent = enemyState.maxHp;
+  const enemyPct = Math.max(0, Math.min(100, (enemyState.hp / enemyState.maxHp) * 100));
+  document.getElementById('enemy-hp-bar').style.width = `${enemyPct}%`;
+
+  // 状態異常バッジ
+  const badgeContainer = document.getElementById('enemy-status-badges');
+  badgeContainer.innerHTML = '';
+  if (enemyState.poisonTurns > 0) {
+    badgeContainer.innerHTML += `<span class="px-2 py-0.5 rounded-md bg-emerald-950 border border-emerald-500/60 text-emerald-300 text-[10px] font-bold">🧪 毒 ${enemyState.poisonDmg}ダメ (残${enemyState.poisonTurns}T)</span>`;
+  }
+  if (enemyState.isStunned) {
+    badgeContainer.innerHTML += `<span class="px-2 py-0.5 rounded-md bg-amber-950 border border-amber-400/60 text-amber-300 text-[10px] font-bold">⚡ 麻痺中</span>`;
+  }
+
+  // プレイヤーHP
+  document.getElementById('player-lv').textContent = gameState.player.lv;
+  document.getElementById('player-hp').textContent = Math.max(0, gameState.player.hp);
+  document.getElementById('player-max-hp').textContent = gameState.player.maxHp;
+  const playerPct = Math.max(0, Math.min(100, (gameState.player.hp / gameState.player.maxHp) * 100));
+  document.getElementById('player-hp-bar').style.width = `${playerPct}%`;
+  document.getElementById('battle-equip-count').textContent = gameState.equipped.length;
+
+  // 5リール × 3行描画
+  renderSlotGrid(highlightCells);
+}
+
+function renderSlotGrid(highlightCells = [], spinningReels = [false, false, false, false, false]) {
+  const grid = document.getElementById('slot-grid');
+  grid.innerHTML = '';
+
+  // 5列（リール0〜4）を生成し、各列の中に上から3行（row 0, 1, 2）を配置
+  for (let col = 0; col < 5; col++) {
+    const reelCol = document.createElement('div');
+    reelCol.id = `reel-col-${col}`;
+    reelCol.className = `reel-window flex flex-col gap-1.5 rounded-lg p-1 border border-slate-800 ${spinningReels[col] ? 'reel-spinning' : ''}`;
+
+    for (let row = 0; row < 3; row++) {
+      const itemId = currentSlotMatrix[col][row];
+      const isHighlighted = highlightCells.some(([hc, hr]) => hc === col && hr === row);
+
+      const cell = document.createElement('div');
+      if (itemId && ITEM_MAP[itemId]) {
+        const item = ITEM_MAP[itemId];
+        const rar = RARITIES[item.rarity];
+        cell.className = `slot-cell-inner h-14 rounded-lg border flex flex-col items-center justify-center p-0.5 transition-transform ${rar.colorClass} ${isHighlighted ? 'cell-highlight' : ''}`;
+        cell.innerHTML = `
+          <span class="text-xl leading-none">${item.icon}</span>
+          <span class="text-[9px] font-black mt-0.5 tracking-tighter">${getShortStatLabel(item)}</span>
+        `;
+      } else {
+        cell.className = `slot-cell-inner h-14 rounded-lg border border-slate-800/80 bg-slate-900/50 flex flex-col items-center justify-center text-slate-600`;
+        cell.innerHTML = `<span class="text-sm opacity-40">✦</span>`;
+      }
+      reelCol.appendChild(cell);
+    }
+    grid.appendChild(reelCol);
+  }
+}
+
+function getShortStatLabel(item) {
+  if (item.type === 'weapon') return `攻+${item.value}`;
+  if (item.type === 'shield') return `防+${item.value}`;
+  if (item.type === 'poison') return `毒${item.value}`;
+  if (item.type === 'arrow')  return `麻${item.value}%`;
+  return '';
+}
+
+function setBattleLog(text) {
+  document.getElementById('battle-log').innerHTML = text;
+}
+
+function showDamagePopup(anchorId, text, colorClass = 'text-rose-400') {
+  const anchor = document.getElementById(anchorId);
+  const el = document.createElement('div');
+  el.className = `damage-popup absolute font-black text-lg drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] whitespace-nowrap z-30 ${colorClass}`;
+  el.textContent = text;
+  anchor.appendChild(el);
+  setTimeout(() => el.remove(), 1550);
+}
+
+/**
+ * メインスピン＆ターンバトル実行
+ */
+async function handleSpin() {
+  if (isSpinning) return;
+  isSpinning = true;
+
+  const spinBtn = document.getElementById('spin-btn');
+  spinBtn.disabled = true;
+  document.getElementById('enemy-dice-box').classList.add('hidden');
+  enemyState.isStunned = false;
+  updateBattleUI();
+
+  sfx.tap();
+  setBattleLog('🎰 リール回転中...');
+
+  // 21コマ配列を生成し、各リールの停止位置を決定
+  const strip = build21ReelStrip();
+  const nextMatrix = Array.from({ length: 5 }, () => {
+    const stopIdx = Math.floor(Math.random() * REEL_LENGTH);
+    return [
+      strip[stopIdx % REEL_LENGTH],
+      strip[(stopIdx + 1) % REEL_LENGTH],
+      strip[(stopIdx + 2) % REEL_LENGTH]
+    ];
+  });
+
+  // 全5リール回転開始
+  const spinningState = [true, true, true, true, true];
+  renderSlotGrid([], spinningState);
+
+  // 回転中にランダムシンボルをチラ見せするインターバル
+  const spinTimer = setInterval(() => {
+    for (let c = 0; c < 5; c++) {
+      if (spinningState[c]) {
+        const rIdx = Math.floor(Math.random() * REEL_LENGTH);
+        currentSlotMatrix[c] = [
+          strip[rIdx % REEL_LENGTH],
+          strip[(rIdx + 1) % REEL_LENGTH],
+          strip[(rIdx + 2) % REEL_LENGTH]
+        ];
+      }
+    }
+    renderSlotGrid([], spinningState);
+  }, 85);
+
+  const stepDelay = gameState.settings.fastSpin ? 130 : 260;
+  await sleep(gameState.settings.fastSpin ? 220 : 420);
+
+  // 1リールずつ順番に停止
+  for (let col = 0; col < 5; col++) {
+    spinningState[col] = false;
+    currentSlotMatrix[col] = nextMatrix[col];
+    sfx.reelStop(col);
+    renderSlotGrid([], spinningState);
+    const colEl = document.getElementById(`reel-col-${col}`);
+    if (colEl) colEl.classList.add('reel-stop-bounce');
+    await sleep(stepDelay);
+  }
+  clearInterval(spinTimer);
+
+  // 1. スロット出目集計（横3つ以上揃いボーナス判定含む）
+  const result = evaluateSlotMatrix(currentSlotMatrix);
+  if (result.highlightCells.length > 0) {
+    sfx.lineMatch();
+  }
+  renderSlotGrid(result.highlightCells);
+
+  document.getElementById('turn-atk').textContent = result.totalAtk;
+  document.getElementById('turn-def').textContent = result.totalDef;
+  document.getElementById('turn-psn').textContent = result.totalPoison;
+  document.getElementById('turn-stn').textContent = `${result.stunChance}%`;
+
+  let summaryMsg = result.hasLineBonus
+    ? `✨ <span class="text-amber-300 font-bold">ライン揃い1.5倍！</span> 攻:${result.totalAtk} / 防:${result.totalDef}`
+    : `⚔️ 攻:${result.totalAtk} / 🛡️ 防:${result.totalDef} / 🧪 毒:${result.totalPoison} / ⚡ 麻痺:${result.stunChance}%`;
+  setBattleLog(summaryMsg);
+
+  await sleep(1350);
+
+  // 2. プレイヤーの攻撃フェーズ
+  if (result.totalAtk > 0) {
+    sfx.attack();
+    enemyState.hp = Math.max(0, enemyState.hp - result.totalAtk);
+    const emojiEl = document.getElementById('enemy-emoji');
+    emojiEl.classList.add('scale-75', 'brightness-150');
+    setTimeout(() => emojiEl.classList.remove('scale-75', 'brightness-150'), 200);
+    showDamagePopup('enemy-popup-anchor', `-${result.totalAtk}`, 'text-rose-400');
+    setBattleLog(`⚔️ あなたの攻撃！ ${enemyState.name}に <strong class="text-rose-300">${result.totalAtk}</strong> ダメージ！`);
+    updateBattleUI(result.highlightCells);
+    await sleep(1200);
+  } else {
+    setBattleLog('💨 武器が出現せず攻撃できなかった！');
+    await sleep(950);
+  }
+
+  // 毒付与＆毒ダメージ処理
+  if (result.totalPoison > 0 && enemyState.hp > 0) {
+    enemyState.poisonDmg = Math.max(enemyState.poisonDmg, result.totalPoison);
+    enemyState.poisonTurns = 3;
+    setBattleLog(`🧪 ${enemyState.name}に猛毒を付与！（毎ターン ${enemyState.poisonDmg} ダメージ / 3ターン）`);
+    updateBattleUI(result.highlightCells);
+    await sleep(1100);
+  }
+
+  if (enemyState.poisonTurns > 0 && enemyState.hp > 0) {
+    const pDmg = enemyState.poisonDmg;
+    enemyState.hp = Math.max(0, enemyState.hp - pDmg);
+    enemyState.poisonTurns -= 1;
+    showDamagePopup('enemy-popup-anchor', `🧪-${pDmg}`, 'text-emerald-400');
+    setBattleLog(`🧪 毒のダメージ！ ${enemyState.name}に <strong class="text-emerald-300">${pDmg}</strong> ダメージ！`);
+    updateBattleUI(result.highlightCells);
+    await sleep(1100);
+  }
+
+  // 敵撃破判定
+  if (enemyState.hp <= 0) {
+    await handleEnemyDefeated();
+    isSpinning = false;
+    spinBtn.disabled = false;
+    return;
+  }
+
+  // 3. 敵の反撃フェーズ
+  if (result.stunTriggered) {
+    sfx.stun();
+    enemyState.isStunned = true;
+    showDamagePopup('enemy-popup-anchor', '⚡麻痺スタン！', 'text-amber-300');
+    setBattleLog(`⚡ <strong class="text-amber-300">麻痺矢が命中！</strong> ${enemyState.name}は痺れて動けない！`);
+    updateBattleUI(result.highlightCells);
+    await sleep(1350);
+  } else {
+    // 敵がサイコロを振る
+    const diceBox = document.getElementById('enemy-dice-box');
+    const diceIcon = document.getElementById('enemy-dice-icon');
+    const diceText = document.getElementById('enemy-dice-text');
+    diceBox.classList.remove('hidden');
+    diceBox.classList.add('flex');
+    diceIcon.classList.remove('animate-dice-roll');
+    void diceIcon.offsetWidth;
+    diceIcon.classList.add('animate-dice-roll');
+
+    const roll = Math.floor(Math.random() * 6) + 1;
+    const rawEnemyAtk = enemyState.baseAtk + roll;
+    diceText.textContent = `🎲${roll} (+${enemyState.baseAtk}=${rawEnemyAtk})`;
+
+    setBattleLog(`🎲 ${enemyState.name}の攻撃！ サイコロ出目「${roll}」→ 合計攻撃力 <strong class="text-rose-300">${rawEnemyAtk}</strong>`);
+    await sleep(1200);
+
+    const finalDmg = Math.max(0, rawEnemyAtk - result.totalDef);
+    if (finalDmg === 0) {
+      sfx.shield();
+      showDamagePopup('player-popup-anchor', '🛡️BLOCK!', 'text-sky-400');
+      setBattleLog(`🛡️ 盾で完全に防ぎきった！ ダメージ 0！`);
+    } else {
+      sfx.damage();
+      gameState.player.hp = Math.max(0, gameState.player.hp - finalDmg);
+      const shell = document.getElementById('app-shell');
+      shell.classList.add('animate-screen-shake');
+      setTimeout(() => shell.classList.remove('animate-screen-shake'), 380);
+
+      showDamagePopup('player-popup-anchor', `-${finalDmg}`, 'text-rose-500');
+      setBattleLog(`💥 ${finalDmg} のダメージを受けた！（盾で ${Math.min(rawEnemyAtk, result.totalDef)} 軽減）`);
+    }
+    updateBattleUI(result.highlightCells);
+    await sleep(1250);
+  }
+
+  // 4. プレイヤー敗北判定
+  if (gameState.player.hp <= 0) {
+    handlePlayerDefeated();
+  } else {
+    setBattleLog('次のターン！「SPIN」で攻撃しよう！');
+  }
+
+  saveGame();
+  isSpinning = false;
+  spinBtn.disabled = false;
+}
+
+/**
+ * 3×5マス出目集計（横一列に同じ種類が3つ以上連続すると1.5倍ボーナス）
+ */
+function evaluateSlotMatrix(matrix) {
+  let totalAtk = 0;
+  let totalDef = 0;
+  let totalPoison = 0;
+  let arrowProbs = [];
+  const highlightCells = [];
+  const bonusMap = {}; // "col,row" -> multiplier
+
+  // 横3行のライン揃いチェック（同じアイテム種類が3個以上連続）
+  for (let row = 0; row < 3; row++) {
+    let streak = 1;
+    for (let col = 1; col <= 5; col++) {
+      const prevId = matrix[col - 1][row];
+      const currId = col < 5 ? matrix[col][row] : null;
+      const prevType = prevId ? ITEM_MAP[prevId].type : null;
+      const currType = currId ? ITEM_MAP[currId].type : null;
+
+      if (prevType && prevType === currType) {
+        streak++;
+      } else {
+        if (streak >= 3) {
+          for (let k = col - streak; k < col; k++) {
+            highlightCells.push([k, row]);
+            bonusMap[`${k},${row}`] = 1.5;
+          }
+        }
+        streak = 1;
+      }
+    }
+  }
+
+  // 全15マスの効果を合算
+  for (let col = 0; col < 5; col++) {
+    for (let row = 0; row < 3; row++) {
+      const itemId = matrix[col][row];
+      if (!itemId || !ITEM_MAP[itemId]) continue;
+
+      const item = ITEM_MAP[itemId];
+      const mult = bonusMap[`${col},${row}`] || 1;
+      const val = Math.round(item.value * mult);
+
+      if (item.type === 'weapon') totalAtk += val;
+      if (item.type === 'shield') totalDef += val;
+      if (item.type === 'poison') totalPoison += val;
+      if (item.type === 'arrow')  arrowProbs.push(Math.min(95, val));
+    }
+  }
+
+  // 麻痺確率の計算（複数の麻痺矢が出た場合は独立試行の余事象で合成、上限85%）
+  let failProb = 1.0;
+  arrowProbs.forEach(p => {
+    failProb *= (1 - p / 100);
+  });
+  const stunChance = arrowProbs.length > 0 ? Math.min(85, Math.round((1 - failProb) * 100)) : 0;
+  const stunTriggered = Math.random() * 100 < stunChance;
+
+  return {
+    totalAtk,
+    totalDef,
+    totalPoison,
+    stunChance,
+    stunTriggered,
+    highlightCells,
+    hasLineBonus: highlightCells.length > 0
+  };
+}
+
+async function handleEnemyDefeated() {
+  sfx.winFanfare();
+  const defeatedName = enemyState.name;
+  gameState.stage += 1;
+  gameState.player.lv += 1;
+  gameState.player.maxHp += 15;
+  // ステージクリアでHP50%回復
+  const healAmt = Math.round(gameState.player.maxHp * 0.5);
+  gameState.player.hp = Math.min(gameState.player.maxHp, gameState.player.hp + healAmt);
+  saveGame();
+  updateHeaderAndSettingsUI();
+
+  showDialog(
+    '🏆',
+    `STAGE ${gameState.stage - 1} クリア！`,
+    `<div class="text-center space-y-1.5">
+      <p><strong class="text-amber-300">${defeatedName}</strong> を討伐した！</p>
+      <p class="text-emerald-300 font-bold">レベルアップ！ Lv.${gameState.player.lv}（最大HP +15）</p>
+      <p class="text-sky-300">HPが ${healAmt} 回復した！</p>
+    </div>`,
+    [
+      {
+        text: `STAGE ${gameState.stage} へ進む`,
+        class: 'w-full btn-gold py-2.5 rounded-xl font-black text-xs text-slate-950',
+        onClick: () => {
+          closeDialog();
+          initBattleEnemy();
+          updateBattleUI();
+          setBattleLog(`新たな強敵「${enemyState.name}」が現れた！`);
+        }
+      }
+    ]
+  );
+}
+
+function handlePlayerDefeated() {
+  showDialog(
+    '💀',
+    '力尽きてしまった...',
+    `<div class="text-center space-y-2">
+      <p><strong class="text-rose-300">${enemyState.name}</strong> に敗北した。</p>
+      <p class="text-slate-400">丸バツ探索で強い装備を集めるか、体力を回復して再挑戦しよう！</p>
+    </div>`,
+    [
+      {
+        text: '⭕ 丸バツ探索へ',
+        class: 'px-3 py-2.5 rounded-xl bg-slate-700 text-xs font-bold text-slate-200',
+        onClick: () => {
+          gameState.player.hp = gameState.player.maxHp;
+          saveGame();
+          initBattleEnemy();
+          closeDialog();
+          switchTab('subgame');
+        }
+      },
+      {
+        text: '🔄 全回復して再挑戦',
+        class: 'px-4 py-2.5 rounded-xl btn-gold text-xs font-black text-slate-950',
+        onClick: () => {
+          gameState.player.hp = gameState.player.maxHp;
+          saveGame();
+          initBattleEnemy();
+          updateBattleUI();
+          setBattleLog('体力を全回復して再挑戦！');
+          closeDialog();
+        }
+      }
+    ]
+  );
+}
+
+/**
+ * ============================================================================
+ * 8. 汎用ダイアログ＆ヘルプ表示
+ * ============================================================================
+ */
+function showDialog(icon, title, bodyHtml, buttons = []) {
+  document.getElementById('dialog-icon').textContent = icon;
+  document.getElementById('dialog-title').textContent = title;
+  document.getElementById('dialog-body').innerHTML = bodyHtml;
+
+  const actionsEl = document.getElementById('dialog-actions');
+  actionsEl.innerHTML = '';
+  buttons.forEach(b => {
+    const btn = document.createElement('button');
+    btn.textContent = b.text;
+    btn.className = b.class;
+    btn.onclick = b.onClick;
+    actionsEl.appendChild(btn);
+  });
+
+  document.getElementById('dialog-modal').classList.remove('hidden');
+}
+
+function showSimpleDialog(title, msg) {
+  showDialog('ℹ️', title, `<p class="text-center">${msg}</p>`, [
+    { text: 'OK', class: 'px-6 py-2 rounded-xl btn-gold text-xs font-black text-slate-950', onClick: closeDialog }
+  ]);
+}
+
+function closeDialog() {
+  sfx.tap();
+  document.getElementById('dialog-modal').classList.add('hidden');
+}
+
+function openHelpModal() {
+  sfx.tap();
+  showDialog(
+    '📖',
+    '遊び方ガイド',
+    `<div class="space-y-2 text-[11px]">
+      <div>
+        <strong class="text-amber-300">1. ⭕ 丸バツ探索で装備集め</strong>
+        <p class="text-slate-400">CPUに勝つと宝箱をGET！コモン(50%)〜レジェンダリー(2%)の装備が出現します。</p>
+      </div>
+      <div>
+        <strong class="text-amber-300">2. 🎒 スロットリール編成</strong>
+        <p class="text-slate-400">「装備・設定」画面で最大8個のアイテムをセットすると、1リール21コマの配列に組み込まれます。</p>
+      </div>
+      <div>
+        <strong class="text-amber-300">3. 🎰 スロットバトル</strong>
+        <p class="text-slate-400">3×5マスに出た武器で攻撃、盾で敵のサイコロ攻撃を軽減、毒で3T継続ダメージ、麻痺矢で敵の行動を封じます！</p>
+      </div>
+    </div>`,
+    [{ text: '閉じる', class: 'w-full btn-gold py-2 rounded-xl font-black text-xs text-slate-950', onClick: closeDialog }]
+  );
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/**
+ * ============================================================================
+ * 9. アプリ初期化
+ * ============================================================================
+ */
+window.onload = function () {
+  loadGame();
+  updateHeaderAndSettingsUI();
+  initTicTacToe();
+  initBattleEnemy();
+  updateBattleUI();
+  renderEquipScreen();
+};
+</script>
+</body>
+</html>
