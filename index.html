@@ -32,12 +32,12 @@
     .font-cinzel {
       font-family: 'Cinzel', serif;
     }
-    /* スマホフレーム風コンテナ */
+    /* スマホフレーム風コンテナ（上部切れ防止・下端フィット） */
     #app-shell {
       width: 100%;
       max-width: 430px;
       height: 100dvh;
-      max-height: 932px;
+      max-height: 100dvh;
       background: radial-gradient(circle at 50% 0%, #1e2438 0%, #0b0d14 75%);
       display: flex;
       flex-direction: column;
@@ -47,7 +47,8 @@
     }
     @media (min-width: 450px) {
       #app-shell {
-        height: 96dvh;
+        height: 94dvh;
+        max-height: 880px;
         border-radius: 32px;
         border: 2px solid #2a3147;
       }
@@ -179,19 +180,19 @@
 
 <div id="app-shell">
   <!-- トップステータスバー -->
-  <header class="px-3.5 pt-2.5 pb-2 bg-slate-950/80 border-b border-amber-500/25 flex items-center justify-between shrink-0 z-20">
+  <header class="px-3 pt-1.5 pb-1.5 bg-slate-950/80 border-b border-amber-500/25 flex items-center justify-between shrink-0 z-20">
     <div class="flex items-center gap-2">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center shadow-md border border-amber-300/50">
-        <span class="text-base">⚔️</span>
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center shadow-md border border-amber-300/50">
+        <span class="text-sm">⚔️</span>
       </div>
       <div>
-        <h1 class="font-cinzel text-sm font-black tracking-wider text-amber-300 leading-none">REEL & CROSS</h1>
-        <p class="text-[10px] text-slate-400 mt-0.5">STAGE <span id="hdr-stage" class="text-amber-400 font-bold">1</span> ・ 勝利数 <span id="hdr-wins" class="text-emerald-400 font-bold">0</span></p>
+        <h1 class="font-cinzel text-xs font-black tracking-wider text-amber-300 leading-none">REEL & CROSS</h1>
+        <p class="text-[9.5px] text-slate-400 mt-0.5 leading-none">STAGE <span id="hdr-stage" class="text-amber-400 font-bold">1</span> ・ 勝利数 <span id="hdr-wins" class="text-emerald-400 font-bold">0</span></p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button onclick="openHelpModal()" class="w-7 h-7 rounded-full bg-slate-800/90 border border-slate-600/70 text-xs font-bold text-slate-300 flex items-center justify-center active:scale-95">?</button>
-      <button id="hdr-sound-btn" onclick="toggleSound()" class="px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-600/70 text-xs flex items-center gap-1 active:scale-95">
+    <div class="flex items-center gap-1.5">
+      <button onclick="openHelpModal()" class="w-6 h-6 rounded-full bg-slate-800/90 border border-slate-600/70 text-[11px] font-bold text-slate-300 flex items-center justify-center active:scale-95">?</button>
+      <button id="hdr-sound-btn" onclick="toggleSound()" class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-600/70 text-[11px] flex items-center gap-1 active:scale-95">
         <span id="hdr-sound-icon">🔊</span>
       </button>
     </div>
@@ -201,45 +202,45 @@
   <main class="flex-1 relative overflow-hidden">
 
     <!-- ==================== 1. メインゲーム画面（スロットバトル） ==================== -->
-    <section id="view-battle" class="h-full flex flex-col justify-between p-3 overflow-y-auto no-scrollbar">
+    <section id="view-battle" class="h-full flex flex-col justify-between px-2.5 py-1.5 overflow-y-auto no-scrollbar gap-1">
       <!-- 敵モンスターエリア -->
-      <div id="enemy-panel" class="relative rounded-2xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 border border-slate-700/80 p-3 shadow-lg">
-        <div class="flex justify-between items-center mb-1.5">
-          <div class="flex items-center gap-1.5">
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-950 text-rose-300 border border-rose-700/60">STAGE <span id="battle-stage">1</span></span>
-            <h2 id="enemy-name" class="font-bold text-sm text-slate-100">ゴブリン斥候</h2>
+      <div id="enemy-panel" class="relative rounded-xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 border border-slate-700/80 px-2.5 py-2 shadow-lg shrink-0">
+        <div class="flex justify-between items-center mb-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-rose-950 text-rose-300 border border-rose-700/60 shrink-0">STAGE <span id="battle-stage">1</span></span>
+            <h2 id="enemy-name" class="font-bold text-xs text-slate-100 truncate">ゴブリン斥候</h2>
           </div>
-          <div class="flex items-center gap-1 text-[11px] text-slate-400">
-            <span>攻撃: 🎲(1~6) +</span>
+          <div class="flex items-center gap-1 text-[10px] text-slate-400 shrink-0">
+            <span>攻撃: 🎲+</span>
             <span id="enemy-base-atk" class="text-rose-400 font-bold">4</span>
           </div>
         </div>
 
         <!-- 敵ビジュアル＆状態異常バッジ -->
-        <div class="flex items-center gap-3 my-1">
-          <div class="relative w-16 h-16 rounded-2xl bg-slate-800/90 border border-slate-600/60 flex items-center justify-center shrink-0 shadow-inner">
-            <span id="enemy-emoji" class="text-4xl transition-transform duration-200">👺</span>
+        <div class="flex items-center gap-2.5">
+          <div class="relative w-12 h-12 rounded-xl bg-slate-800/90 border border-slate-600/60 flex items-center justify-center shrink-0 shadow-inner">
+            <span id="enemy-emoji" class="text-3xl transition-transform duration-200">👺</span>
             <!-- ダメージポップアップコンテナ -->
             <div id="enemy-popup-anchor" class="absolute inset-0 flex items-center justify-center pointer-events-none"></div>
           </div>
 
           <div class="flex-1 min-w-0">
             <!-- HPバー -->
-            <div class="flex justify-between text-xs mb-1">
+            <div class="flex justify-between text-[11px] mb-0.5">
               <span class="text-slate-400 font-medium">ENEMY HP</span>
               <span class="font-bold text-rose-300"><span id="enemy-hp">60</span> / <span id="enemy-max-hp">60</span></span>
             </div>
-            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
               <div id="enemy-hp-bar" class="h-full bg-gradient-to-r from-rose-600 to-red-400 rounded-full transition-all duration-300" style="width: 100%"></div>
             </div>
 
             <!-- 状態異常（毒・麻痺）＆敵サイコロ結果 -->
-            <div class="flex items-center justify-between mt-2 min-h-[24px]">
+            <div class="flex items-center justify-between mt-1 min-h-[20px]">
               <div id="enemy-status-badges" class="flex flex-wrap gap-1">
                 <!-- JSで毒・麻痺バッジ描画 -->
               </div>
-              <div id="enemy-dice-box" class="hidden items-center gap-1 bg-slate-800 border border-rose-500/50 px-2 py-0.5 rounded-lg text-xs">
-                <span id="enemy-dice-icon" class="text-sm inline-block">🎲</span>
+              <div id="enemy-dice-box" class="hidden items-center gap-1 bg-slate-800 border border-rose-500/50 px-1.5 py-0.5 rounded-md text-[10px]">
+                <span id="enemy-dice-icon" class="text-xs inline-block">🎲</span>
                 <span id="enemy-dice-text" class="font-bold text-rose-300">出目: 4</span>
               </div>
             </div>
@@ -248,247 +249,258 @@
       </div>
 
       <!-- バトルログ・メッセージバー -->
-      <div class="my-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-amber-500/30 text-center min-h-[36px] flex items-center justify-center">
-        <p id="battle-log" class="text-xs font-medium text-amber-200 leading-tight">「SPIN」をタップしてスロットを回そう！</p>
+      <div class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-amber-500/30 text-center min-h-[30px] flex items-center justify-center shrink-0">
+        <p id="battle-log" class="text-[11px] font-medium text-amber-200 leading-tight">「SPIN」をタップしてスロットを回そう！</p>
       </div>
 
       <!-- 5リール × 3行 スロットマシン本体 -->
-      <div class="rounded-2xl bg-gradient-to-b from-amber-900/30 via-slate-900 to-slate-950 border-2 border-amber-500/50 p-2 shadow-2xl relative">
+      <div class="rounded-xl bg-gradient-to-b from-amber-900/30 via-slate-900 to-slate-950 border-2 border-amber-500/50 px-2 py-1.5 shadow-2xl relative shrink-0">
         <!-- ラインボーナス説明ミニラベル -->
-        <div class="flex justify-between items-center px-1 mb-1 text-[10px] text-amber-300/80">
+        <div class="flex justify-between items-center px-0.5 mb-1 text-[9.5px] text-amber-300/80">
           <span>🎰 5 REELS × 21 CELLS</span>
           <span>横3つ以上揃いで効果 <strong class="text-amber-300">1.5倍</strong>！</span>
         </div>
 
         <!-- 5リールグリッド -->
-        <div id="slot-grid" class="grid grid-cols-5 gap-1.5 p-1.5 rounded-xl bg-black/70 border border-slate-700/80">
+        <div id="slot-grid" class="grid grid-cols-5 gap-1 p-1 rounded-lg bg-black/70 border border-slate-700/80">
           <!-- JSで5列×3行を生成 -->
         </div>
 
         <!-- 今回のスピン集計ステータスバー -->
-        <div class="grid grid-cols-4 gap-1 mt-2 pt-1.5 border-t border-slate-800 text-center">
-          <div class="bg-slate-900/90 rounded-lg py-1 px-1 border border-slate-800">
-            <div class="text-[9px] text-slate-400">⚔️ 攻撃力</div>
-            <div id="turn-atk" class="text-xs font-black text-rose-400">0</div>
+        <div class="grid grid-cols-4 gap-1 mt-1.5 pt-1 border-t border-slate-800 text-center">
+          <div class="bg-slate-900/90 rounded-md py-0.5 px-1 border border-slate-800">
+            <div class="text-[8.5px] text-slate-400 leading-tight">⚔️ 攻撃力</div>
+            <div id="turn-atk" class="text-[11px] font-black text-rose-400 leading-tight">0</div>
           </div>
-          <div class="bg-slate-900/90 rounded-lg py-1 px-1 border border-slate-800">
-            <div class="text-[9px] text-slate-400">🛡️ 防御力</div>
-            <div id="turn-def" class="text-xs font-black text-sky-400">0</div>
+          <div class="bg-slate-900/90 rounded-md py-0.5 px-1 border border-slate-800">
+            <div class="text-[8.5px] text-slate-400 leading-tight">🛡️ 防御力</div>
+            <div id="turn-def" class="text-[11px] font-black text-sky-400 leading-tight">0</div>
           </div>
-          <div class="bg-slate-900/90 rounded-lg py-1 px-1 border border-slate-800">
-            <div class="text-[9px] text-slate-400">🧪 毒付与</div>
-            <div id="turn-psn" class="text-xs font-black text-emerald-400">0</div>
+          <div class="bg-slate-900/90 rounded-md py-0.5 px-1 border border-slate-800">
+            <div class="text-[8.5px] text-slate-400 leading-tight">🧪 毒付与</div>
+            <div id="turn-psn" class="text-[11px] font-black text-emerald-400 leading-tight">0</div>
           </div>
-          <div class="bg-slate-900/90 rounded-lg py-1 px-1 border border-slate-800">
-            <div class="text-[9px] text-slate-400">⚡ 麻痺率</div>
-            <div id="turn-stn" class="text-xs font-black text-amber-400">0%</div>
+          <div class="bg-slate-900/90 rounded-md py-0.5 px-1 border border-slate-800">
+            <div class="text-[8.5px] text-slate-400 leading-tight">⚡ 麻痺率</div>
+            <div id="turn-stn" class="text-[11px] font-black text-amber-400 leading-tight">0%</div>
           </div>
         </div>
       </div>
 
       <!-- プレイヤーステータス＆SPINボタン -->
-      <div class="mt-1.5 rounded-2xl bg-slate-900/95 border border-slate-700/80 p-2.5 flex items-center gap-3 relative">
+      <div class="rounded-xl bg-slate-900/95 border border-slate-700/80 px-2.5 py-2 flex items-center gap-2.5 relative shrink-0">
         <div id="player-popup-anchor" class="absolute left-12 -top-2 pointer-events-none"></div>
         <div class="flex-1 min-w-0">
-          <div class="flex justify-between items-center text-xs mb-1">
-            <span class="font-bold text-emerald-300 flex items-center gap-1">🛡️ 冒険者 <span class="text-[10px] text-slate-400">Lv.<span id="player-lv">1</span></span></span>
+          <div class="flex justify-between items-center text-[11px] mb-0.5">
+            <span class="font-bold text-emerald-300 flex items-center gap-1">🛡️ 冒険者 <span class="text-[9.5px] text-slate-400">Lv.<span id="player-lv">1</span></span></span>
             <span class="font-bold text-slate-200"><span id="player-hp">100</span> / <span id="player-max-hp">100</span></span>
           </div>
-          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
             <div id="player-hp-bar" class="h-full bg-gradient-to-r from-emerald-600 to-teal-400 rounded-full transition-all duration-300" style="width: 100%"></div>
           </div>
-          <div class="flex justify-between items-center mt-1.5 text-[10px] text-slate-400">
+          <div class="flex justify-between items-center mt-1 text-[9.5px] text-slate-400">
             <span>装備枠: <strong id="battle-equip-count" class="text-amber-300">6</strong>/8個</span>
             <button onclick="switchTab('equip')" class="text-amber-400 underline">装備変更</button>
           </div>
         </div>
 
-        <button id="spin-btn" onclick="handleSpin()" class="btn-gold px-5 py-3.5 rounded-2xl font-cinzel font-black text-base text-slate-950 tracking-wider shrink-0 transition-transform">
+        <button id="spin-btn" onclick="handleSpin()" class="btn-gold px-4 py-2.5 rounded-xl font-cinzel font-black text-sm text-slate-950 tracking-wider shrink-0 transition-transform">
           SPIN!
         </button>
       </div>
     </section>
 
     <!-- ==================== 2. サブゲーム画面（丸バツ探索 / 算数ゲーム） ==================== -->
-    <section id="view-subgame" class="hidden h-full flex flex-col justify-between p-3.5 overflow-y-auto no-scrollbar">
+    <section id="view-subgame" class="hidden h-full flex flex-col justify-between px-3 py-2 overflow-y-auto no-scrollbar">
       <!-- サブゲーム切り替えスイッチ -->
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-950/90 p-1 rounded-xl border border-slate-800 mb-2 shrink-0">
-        <button id="submode-ttt-btn" onclick="switchSubMode('ttt')" class="py-1.5 rounded-lg text-xs font-black bg-amber-500 text-slate-950 transition">
+      <div class="grid grid-cols-2 gap-1 bg-slate-950/90 p-1 rounded-xl border border-slate-800 mb-1.5 shrink-0">
+        <button id="submode-ttt-btn" onclick="switchSubMode('ttt')" class="py-1 rounded-lg text-xs font-black bg-amber-500 text-slate-950 transition">
           ⭕ 丸バツ探索
         </button>
-        <button id="submode-math-btn" onclick="switchSubMode('math')" class="py-1.5 rounded-lg text-xs font-black text-slate-400 transition">
+        <button id="submode-math-btn" onclick="switchSubMode('math')" class="py-1 rounded-lg text-xs font-black text-slate-400 transition">
           🧮 算数ゲーム
         </button>
       </div>
 
       <!-- 2A. 3×3 丸バツ＆宝箱 -->
-      <div id="submode-ttt" class="flex-1 flex flex-col justify-between">
-        <div class="text-center">
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">TREASURE HUNT</span>
-          <h2 class="text-lg font-black text-slate-100 mt-1">三目並べ・宝箱探索</h2>
-          <p class="text-xs text-slate-400">CPUに勝利して宝箱から装備を手に入れよう！</p>
+      <div id="submode-ttt" class="flex-1 flex flex-col justify-between min-h-0">
+        <div class="text-center shrink-0">
+          <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">TREASURE HUNT</span>
+          <h2 class="text-base font-black text-slate-100 mt-0.5 leading-tight">三目並べ・宝箱探索</h2>
+          <p class="text-[11px] text-slate-400">CPUに勝利して宝箱から装備を手に入れよう！</p>
         </div>
 
         <!-- 戦績＆ターン表示 -->
-        <div class="my-2 flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-md bg-sky-500/20 border border-sky-400 text-sky-300 font-black flex items-center justify-center text-sm">○</span>
-            <span class="text-xs font-bold text-slate-200">あなた</span>
+        <div class="my-1.5 flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-md bg-sky-500/20 border border-sky-400 text-sky-300 font-black flex items-center justify-center text-xs">○</span>
+            <span class="text-[11px] font-bold text-slate-200">あなた</span>
           </div>
-          <div id="ttt-status" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-amber-300 border border-amber-500/30">
+          <div id="ttt-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-500/30">
             あなたの番です（○）
           </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-slate-400">守護者</span>
-            <span class="w-6 h-6 rounded-md bg-rose-500/20 border border-rose-400 text-rose-300 font-black flex items-center justify-center text-sm">×</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-400">守護者</span>
+            <span class="w-5 h-5 rounded-md bg-rose-500/20 border border-rose-400 text-rose-300 font-black flex items-center justify-center text-xs">×</span>
           </div>
         </div>
 
         <!-- 3×3 ボード（タップ・勝敗で枠やマスサイズが一切変わらないよう固定） -->
-        <div class="my-auto flex flex-col items-center justify-center">
-          <div id="ttt-board" class="grid grid-cols-3 gap-2.5 p-3 rounded-2xl bg-slate-900/95 border-2 border-amber-500/40 shadow-2xl w-[300px] h-[300px]">
+        <div class="my-auto flex flex-col items-center justify-center shrink-0">
+          <div id="ttt-board" class="grid grid-cols-3 gap-2 p-2.5 rounded-2xl bg-slate-900/95 border-2 border-amber-500/40 shadow-2xl w-[264px] h-[264px]">
             <!-- JSで9マス生成 -->
           </div>
 
           <!-- リトライ・結果アクションエリア -->
-          <div class="mt-3 h-12 flex items-center justify-center gap-3 w-full">
-            <button id="ttt-reset-btn" onclick="initTicTacToe()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 shadow active:scale-95 transition">
+          <div class="mt-2 h-10 flex items-center justify-center gap-2 w-full">
+            <button id="ttt-reset-btn" onclick="initTicTacToe()" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 shadow active:scale-95 transition">
               🔄 盤面をリセット / 再戦
             </button>
-            <button id="ttt-open-chest-btn" onclick="triggerChestModal()" class="hidden btn-gold px-5 py-2.5 rounded-xl text-xs font-black text-slate-950 animate-bounce">
+            <button id="ttt-open-chest-btn" onclick="triggerChestModal('subgame')" class="hidden btn-gold px-4 py-1.5 rounded-xl text-xs font-black text-slate-950 animate-bounce">
               🎁 宝箱を開ける！
             </button>
           </div>
         </div>
 
         <!-- 排出確率ガイド -->
-        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2.5 text-[11px]">
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2 text-[10px] shrink-0">
           <div class="font-bold text-slate-300 mb-1 flex justify-between">
             <span>📦 宝箱のレアリティ排出確率</span>
             <span class="text-slate-400">勝利報酬</span>
           </div>
-          <div class="grid grid-cols-5 gap-1 text-center text-[10px]">
-            <div class="rounded bg-slate-800/90 py-1 border border-slate-600 text-slate-300">コモン<br><strong>50%</strong></div>
-            <div class="rounded bg-emerald-950/80 py-1 border border-emerald-600 text-emerald-300">アンコモン<br><strong>30%</strong></div>
-            <div class="rounded bg-blue-950/80 py-1 border border-blue-500 text-blue-300">レア<br><strong>10%</strong></div>
-            <div class="rounded bg-purple-950/80 py-1 border border-purple-500 text-purple-300">Sレア<br><strong>8%</strong></div>
-            <div class="rounded bg-amber-950/80 py-1 border border-amber-400 text-amber-300">レジェンド<br><strong>2%</strong></div>
+          <div class="grid grid-cols-5 gap-1 text-center text-[9.5px]">
+            <div class="rounded bg-slate-800/90 py-0.5 border border-slate-600 text-slate-300">コモン<br><strong>50%</strong></div>
+            <div class="rounded bg-emerald-950/80 py-0.5 border border-emerald-600 text-emerald-300">アンコモン<br><strong>30%</strong></div>
+            <div class="rounded bg-blue-950/80 py-0.5 border border-blue-500 text-blue-300">レア<br><strong>10%</strong></div>
+            <div class="rounded bg-purple-950/80 py-0.5 border border-purple-500 text-purple-300">Sレア<br><strong>8%</strong></div>
+            <div class="rounded bg-amber-950/80 py-0.5 border border-amber-400 text-amber-300">レジェンド<br><strong>2%</strong></div>
           </div>
         </div>
       </div>
 
       <!-- 2B. 小学生向け算数ゲーム -->
-      <div id="submode-math" class="hidden flex-1 flex flex-col justify-between">
-        <div class="text-center">
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">MATH QUEST</span>
-          <h2 class="text-lg font-black text-slate-100 mt-1">小学生の算数チャレンジ</h2>
-          <p class="text-xs text-slate-400">5問クリアで宝箱をゲット！（引き算は0以上・割り算は割り切れる）</p>
+      <div id="submode-math" class="hidden flex-1 flex flex-col justify-between min-h-0">
+        <div class="text-center shrink-0">
+          <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">MATH QUEST</span>
+          <h2 class="text-base font-black text-slate-100 mt-0.5 leading-tight">小学生の算数チャレンジ</h2>
+          <p class="text-[11px] text-slate-400">5問クリアで宝箱をゲット！（設定で出題種別を変更可能）</p>
         </div>
 
         <!-- 進捗＆スコアバー -->
-        <div class="my-2 flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2 text-xs">
+        <div class="my-1.5 flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 text-[11px] shrink-0">
           <span class="font-bold text-emerald-300">クリア: <span id="math-streak">0</span> / 5問</span>
           <span id="math-type-badge" class="px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-500/30 text-[10px] font-bold">1桁+1桁</span>
           <span class="font-bold text-slate-300">累計正解: <span id="math-total">0</span></span>
         </div>
 
         <!-- 問題カード -->
-        <div class="my-auto flex flex-col items-center w-full">
-          <div class="w-full rounded-2xl bg-slate-900/95 border-2 border-amber-500/40 p-5 text-center shadow-xl">
-            <div id="math-feedback" class="h-5 text-xs font-bold text-amber-300 mb-1">こたえをえらぼう！</div>
-            <div id="math-question" class="text-4xl font-black tracking-wider text-white my-2">7 + 5 = ?</div>
+        <div class="my-auto flex flex-col items-center w-full shrink-0">
+          <div class="w-full rounded-2xl bg-slate-900/95 border-2 border-amber-500/40 p-4 text-center shadow-xl">
+            <div id="math-feedback" class="h-4 text-xs font-bold text-amber-300 mb-0.5">こたえをえらぼう！</div>
+            <div id="math-question" class="text-3xl font-black tracking-wider text-white my-1.5">7 + 5 = ?</div>
           </div>
 
           <!-- 4択ボタン -->
-          <div id="math-choices" class="grid grid-cols-2 gap-2.5 w-full mt-3.5">
+          <div id="math-choices" class="grid grid-cols-2 gap-2 w-full mt-3">
             <!-- JSで4択生成 -->
           </div>
 
-          <div class="mt-3 flex gap-2">
-            <button onclick="initMathGame()" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-slate-200 active:scale-95">
+          <div class="mt-2.5 flex gap-2">
+            <button onclick="initMathGame()" class="px-4 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-slate-200 active:scale-95">
               🔄 次の問題セット
             </button>
-            <button id="math-open-chest-btn" onclick="triggerChestModal()" class="hidden btn-gold px-4 py-2 rounded-xl text-xs font-black text-slate-950 animate-bounce">
+            <button id="math-open-chest-btn" onclick="triggerChestModal('subgame')" class="hidden btn-gold px-4 py-1.5 rounded-xl text-xs font-black text-slate-950 animate-bounce">
               🎁 宝箱を開ける！
             </button>
           </div>
         </div>
 
         <!-- 出題パターン一覧 -->
-        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2 text-[10px] text-slate-400 text-center">
-          出題: 1桁+1桁 / 1桁+2桁 / 1桁-1桁 / 2桁-1桁 / 1桁×1桁 / 1桁÷1桁 / 2桁÷1桁
+        <div id="math-enabled-summary" class="rounded-xl bg-slate-900/80 border border-slate-800 p-1.5 text-[10px] text-slate-400 text-center shrink-0">
+          出題中: 全種別
         </div>
       </div>
     </section>
 
     <!-- ==================== 3. 装備・設定画面 ==================== -->
-    <section id="view-equip" class="hidden h-full flex flex-col p-3 overflow-y-auto no-scrollbar space-y-3">
+    <section id="view-equip" class="hidden h-full flex flex-col px-2.5 py-2 overflow-y-auto no-scrollbar space-y-2.5">
       <!-- スロットリール編成（装備枠最大8個） -->
-      <div class="rounded-2xl bg-slate-900/95 border border-amber-500/40 p-3 shadow-lg">
-        <div class="flex justify-between items-center mb-1.5">
-          <h2 class="text-sm font-black text-amber-300 flex items-center gap-1.5">🎰 スロットリール編成</h2>
-          <span class="text-xs font-bold text-slate-300">装備中: <span id="equip-slot-count" class="text-amber-400">0</span> / 8枠</span>
+      <div class="rounded-2xl bg-slate-900/95 border border-amber-500/40 p-2.5 shadow-lg shrink-0">
+        <div class="flex justify-between items-center mb-1">
+          <h2 class="text-xs font-black text-amber-300 flex items-center gap-1.5">🎰 スロットリール編成</h2>
+          <span class="text-[11px] font-bold text-slate-300">装備中: <span id="equip-slot-count" class="text-amber-400">0</span> / 8枠</span>
         </div>
-        <p class="text-[11px] text-slate-400 mb-2">セットした装備が各リール（全21コマ）に均等配置されます。タップで外せます。</p>
+        <p class="text-[10px] text-slate-400 mb-1.5">セットした装備が各リール（全21コマ）に均等配置されます。タップで外せます。</p>
 
         <!-- 8つの装備スロット -->
-        <div id="equipped-slots-grid" class="grid grid-cols-4 gap-1.5 mb-2.5">
+        <div id="equipped-slots-grid" class="grid grid-cols-4 gap-1 mb-2">
           <!-- JSで8枠描画 -->
         </div>
 
-        <!-- 21コマ配列プレビュー（アコーディオンまたは常時ミニ表示） -->
-        <div class="bg-black/50 rounded-xl p-2 border border-slate-800">
-          <div class="flex justify-between items-center text-[10px] text-slate-400 mb-1">
+        <!-- 21コマ配列プレビュー -->
+        <div class="bg-black/50 rounded-xl p-1.5 border border-slate-800">
+          <div class="flex justify-between items-center text-[9.5px] text-slate-400 mb-1">
             <span>📊 1リール（21コマ）配列プレビュー</span>
             <span id="reel-fill-info" class="text-amber-300">空きマス: 0コマ</span>
           </div>
-          <div id="reel-21-preview" class="flex flex-wrap gap-1">
+          <div id="reel-21-preview" class="flex flex-wrap gap-0.5">
             <!-- 21個のミニアイコン表示 -->
           </div>
         </div>
       </div>
 
       <!-- インベントリ（所持アイテム一覧） -->
-      <div class="rounded-2xl bg-slate-900/95 border border-slate-700/80 p-3 flex-1 flex flex-col min-h-[240px]">
-        <div class="flex justify-between items-center mb-2">
-          <h3 class="text-sm font-bold text-slate-100">🎒 所持アイテム一覧</h3>
-          <span class="text-[10px] text-slate-400">タップで装備に追加</span>
+      <div class="rounded-2xl bg-slate-900/95 border border-slate-700/80 p-2.5 flex-1 flex flex-col min-h-[200px]">
+        <div class="flex justify-between items-center mb-1.5">
+          <h3 class="text-xs font-bold text-slate-100">🎒 所持アイテム一覧</h3>
+          <span class="text-[9.5px] text-slate-400">タップで装備に追加</span>
         </div>
 
         <!-- 種類フィルタ -->
-        <div class="flex gap-1 mb-2 overflow-x-auto no-scrollbar pb-0.5">
-          <button onclick="setInvFilter('all')" data-filter="all" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 shrink-0">すべて</button>
-          <button onclick="setInvFilter('weapon')" data-filter="weapon" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0">⚔️ 武器</button>
-          <button onclick="setInvFilter('shield')" data-filter="shield" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0">🛡️ 盾</button>
-          <button onclick="setInvFilter('poison')" data-filter="poison" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0">🧪 毒</button>
-          <button onclick="setInvFilter('arrow')" data-filter="arrow" class="inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0">⚡ 麻痺矢</button>
+        <div class="flex gap-1 mb-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button onclick="setInvFilter('all')" data-filter="all" class="inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-amber-500 text-slate-950 shrink-0">すべて</button>
+          <button onclick="setInvFilter('weapon')" data-filter="weapon" class="inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 shrink-0">⚔️ 武器</button>
+          <button onclick="setInvFilter('shield')" data-filter="shield" class="inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 shrink-0">🛡️ 盾</button>
+          <button onclick="setInvFilter('poison')" data-filter="poison" class="inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 shrink-0">🧪 毒</button>
+          <button onclick="setInvFilter('arrow')" data-filter="arrow" class="inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 shrink-0">⚡ 麻痺矢</button>
         </div>
 
         <!-- アイテムリスト -->
-        <div id="inventory-list" class="grid grid-cols-2 gap-2 overflow-y-auto no-scrollbar max-h-[260px] pr-0.5">
+        <div id="inventory-list" class="grid grid-cols-2 gap-1.5 overflow-y-auto no-scrollbar max-h-[210px] pr-0.5">
           <!-- JSで所持アイテム描画 -->
         </div>
       </div>
 
-      <!-- 設定・デバッグ・リセット -->
-      <div class="rounded-2xl bg-slate-900/95 border border-slate-700/80 p-3 space-y-2.5">
+      <!-- 設定・算数出題選択・デバッグ・リセット -->
+      <div class="rounded-2xl bg-slate-900/95 border border-slate-700/80 p-2.5 space-y-2 shrink-0">
         <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">⚙️ ゲーム設定</h3>
 
         <div class="flex items-center justify-between text-xs">
           <span class="text-slate-200">効果音（SE）</span>
-          <button id="set-sound-btn" onclick="toggleSound()" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold text-xs">ON</button>
+          <button id="set-sound-btn" onclick="toggleSound()" class="px-3 py-0.5 rounded-lg bg-emerald-600 text-white font-bold text-xs">ON</button>
         </div>
 
         <div class="flex items-center justify-between text-xs">
           <span class="text-slate-200">スロット回転スピード</span>
-          <button id="set-speed-btn" onclick="toggleSpeed()" class="px-3 py-1 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 font-bold text-xs">標準</button>
+          <button id="set-speed-btn" onclick="toggleSpeed()" class="px-3 py-0.5 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 font-bold text-xs">標準</button>
         </div>
 
-        <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
-          <button onclick="debugGiveChest()" class="px-3 py-1.5 rounded-lg bg-indigo-950/90 border border-indigo-500/50 text-indigo-300 text-[11px] font-bold active:scale-95">
+        <!-- 算数ゲーム出題種別チェックボックス -->
+        <div class="pt-1.5 border-t border-slate-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold text-emerald-300">🧮 算数ゲームの出題種類</span>
+            <span class="text-[9.5px] text-slate-400">ONのみ出題</span>
+          </div>
+          <div id="math-types-settings" class="grid grid-cols-2 gap-1.5">
+            <!-- JSでチェックボックス描画 -->
+          </div>
+        </div>
+
+        <div class="pt-1.5 border-t border-slate-800 flex items-center justify-between gap-2">
+          <button onclick="debugGiveChest()" class="px-2.5 py-1 rounded-lg bg-indigo-950/90 border border-indigo-500/50 text-indigo-300 text-[10.5px] font-bold active:scale-95">
             🎁 テスト用宝箱を開封
           </button>
-          <button onclick="confirmResetData()" class="px-3 py-1.5 rounded-lg bg-rose-950/80 border border-rose-700/60 text-rose-300 text-[11px] font-bold active:scale-95">
+          <button onclick="confirmResetData()" class="px-2.5 py-1 rounded-lg bg-rose-950/80 border border-rose-700/60 text-rose-300 text-[10.5px] font-bold active:scale-95">
             🗑️ データ初期化
           </button>
         </div>
@@ -498,18 +510,18 @@
   </main>
 
   <!-- ボトムナビゲーションタブ -->
-  <nav class="bg-slate-950 border-t border-amber-500/30 px-2 py-1.5 grid grid-cols-3 gap-1.5 shrink-0 z-20">
-    <button onclick="switchTab('subgame')" id="tab-subgame" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition">
-      <span class="text-lg leading-none">⭕</span>
-      <span class="text-[11px] font-bold mt-1">丸バツ探索</span>
+  <nav class="bg-slate-950 border-t border-amber-500/30 px-2 py-1 grid grid-cols-3 gap-1.5 shrink-0 z-20">
+    <button onclick="switchTab('subgame')" id="tab-subgame" class="nav-tab flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 transition">
+      <span class="text-base leading-none">⭕</span>
+      <span class="text-[10px] font-bold mt-0.5">丸バツ探索</span>
     </button>
-    <button onclick="switchTab('battle')" id="tab-battle" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 transition">
-      <span class="text-lg leading-none">🎰</span>
-      <span class="text-[11px] font-bold mt-1">スロットバトル</span>
+    <button onclick="switchTab('battle')" id="tab-battle" class="nav-tab flex flex-col items-center justify-center py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 transition">
+      <span class="text-base leading-none">🎰</span>
+      <span class="text-[10px] font-bold mt-0.5">スロットバトル</span>
     </button>
-    <button onclick="switchTab('equip')" id="tab-equip" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 transition">
-      <span class="text-lg leading-none">🎒</span>
-      <span class="text-[11px] font-bold mt-1">装備・設定</span>
+    <button onclick="switchTab('equip')" id="tab-equip" class="nav-tab flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 transition">
+      <span class="text-base leading-none">🎒</span>
+      <span class="text-[10px] font-bold mt-0.5">装備・設定</span>
     </button>
   </nav>
 
@@ -575,28 +587,24 @@ const RARITIES = {
 
 // 全20種アイテム（4種類 × 5レアリティ）
 const ITEMS_DB = [
-  // 1. 武器（攻撃力加算）
   { id: 'wpn_c',  type: 'weapon', rarity: 'common',     name: '錆びた短剣',       icon: '🗡️', value: 10, desc: '攻撃力 +10' },
   { id: 'wpn_uc', type: 'weapon', rarity: 'uncommon',   name: '鋼鉄のロングソード', icon: '⚔️', value: 20, desc: '攻撃力 +20' },
   { id: 'wpn_r',  type: 'weapon', rarity: 'rare',       name: '白銀の戦斧',       icon: '🪓', value: 35, desc: '攻撃力 +35' },
   { id: 'wpn_sr', type: 'weapon', rarity: 'super_rare', name: '紅蓮の魔剣',       icon: '🔥', value: 55, desc: '攻撃力 +55' },
   { id: 'wpn_lr', type: 'weapon', rarity: 'legendary',  name: '聖剣エクスカリバー', icon: '👑', value: 80, desc: '攻撃力 +80' },
 
-  // 2. 盾（防御力加算）
   { id: 'shd_c',  type: 'shield', rarity: 'common',     name: '木のバックラー',   icon: '🪵', value: 5,  desc: '防御力 +5' },
   { id: 'shd_uc', type: 'shield', rarity: 'uncommon',   name: '鉄のラウンドシールド', icon: '🛡️', value: 10, desc: '防御力 +10' },
   { id: 'shd_r',  type: 'shield', rarity: 'rare',       name: '騎士のタワーシールド', icon: '🔰', value: 18, desc: '防御力 +18' },
   { id: 'shd_sr', type: 'shield', rarity: 'super_rare', name: '竜鱗の大盾',       icon: '🐉', value: 28, desc: '防御力 +28' },
   { id: 'shd_lr', type: 'shield', rarity: 'legendary',  name: '神盾イージス',     icon: '✨', value: 40, desc: '防御力 +40' },
 
-  // 3. 毒（3ターン継続ダメージ = 武器の約1/10）
   { id: 'psn_c',  type: 'poison', rarity: 'common',     name: '弱毒の小瓶',       icon: '🧪', value: 1,  desc: '毒 1ダメ/3T' },
   { id: 'psn_uc', type: 'poison', rarity: 'uncommon',   name: '毒蛇の牙',         icon: '🐍', value: 2,  desc: '毒 2ダメ/3T' },
   { id: 'psn_r',  type: 'poison', rarity: 'rare',       name: '猛毒の霧薬',       icon: '☠️', value: 4,  desc: '毒 4ダメ/3T' },
   { id: 'psn_sr', type: 'poison', rarity: 'super_rare', name: 'ワイバーン毒液',   icon: '🟣', value: 6,  desc: '毒 6ダメ/3T' },
   { id: 'psn_lr', type: 'poison', rarity: 'legendary',  name: 'ヒュドラの劇毒',   icon: '☣️', value: 8,  desc: '毒 8ダメ/3T' },
 
-  // 4. 麻痺矢（確率で敵の攻撃を無効化）
   { id: 'arw_c',  type: 'arrow',  rarity: 'common',     name: '痺れ矢',           icon: '🏹', value: 10, desc: '麻痺率 10%' },
   { id: 'arw_uc', type: 'arrow',  rarity: 'uncommon',   name: '帯電の矢',         icon: '⚡', value: 20, desc: '麻痺率 20%' },
   { id: 'arw_r',  type: 'arrow',  rarity: 'rare',       name: '雷鳴の矢',         icon: '🌩️', value: 30, desc: '麻痺率 30%' },
@@ -606,7 +614,6 @@ const ITEMS_DB = [
 
 const ITEM_MAP = Object.fromEntries(ITEMS_DB.map(item => [item.id, item]));
 
-// 敵モンスターのテンプレート（ステージに応じてスケーリング）
 const ENEMY_TEMPLATES = [
   { name: 'ゴブリン斥候',     emoji: '👺', baseHp: 55,  baseAtk: 4 },
   { name: 'スケルトン剣士',   emoji: '💀', baseHp: 80,  baseAtk: 7 },
@@ -619,7 +626,6 @@ const ENEMY_TEMPLATES = [
   { name: '深淵の魔王',       emoji: '👿', baseHp: 450, baseAtk: 40 }
 ];
 
-// 周回ごとの接尾辞（2周目〜10周目）
 const LOOP_SUFFIXES = [
   '',
   '〈レベル2〉',
@@ -632,6 +638,26 @@ const LOOP_SUFFIXES = [
   '〈神界〉',
   '〈母お墨付き〉'
 ];
+
+const MATH_TYPE_DEFS = [
+  { id: 'add_1_1', label: '1桁+1桁' },
+  { id: 'add_1_2', label: '1桁+2桁' },
+  { id: 'sub_1_1', label: '1桁-1桁' },
+  { id: 'sub_2_1', label: '2桁-1桁' },
+  { id: 'mul_1_1', label: '1桁×1桁' },
+  { id: 'div_1_1', label: '1桁÷1桁' },
+  { id: 'div_2_1', label: '2桁÷1桁' }
+];
+
+const defaultMathTypes = () => ({
+  add_1_1: true,
+  add_1_2: true,
+  sub_1_1: true,
+  sub_2_1: true,
+  mul_1_1: true,
+  div_1_1: true,
+  div_2_1: true
+});
 
 /**
  * ============================================================================
@@ -725,18 +751,17 @@ const defaultState = () => ({
     hp: 100,
     maxHp: 100
   },
-  // 所持アイテム { itemId: count }
   inventory: {
     wpn_c: 2,
     shd_c: 2,
     psn_c: 1,
     arw_c: 1
   },
-  // 装備中のアイテムID配列（最大8枠）
   equipped: ['wpn_c', 'wpn_c', 'shd_c', 'shd_c', 'psn_c', 'arw_c'],
   settings: {
     sound: true,
-    fastSpin: false
+    fastSpin: false,
+    mathTypes: defaultMathTypes()
   }
 });
 
@@ -751,7 +776,11 @@ function loadGame() {
         ...defaultState(),
         ...parsed,
         player: { ...defaultState().player, ...(parsed.player || {}) },
-        settings: { ...defaultState().settings, ...(parsed.settings || {}) }
+        settings: {
+          ...defaultState().settings,
+          ...(parsed.settings || {}),
+          mathTypes: { ...defaultMathTypes(), ...((parsed.settings && parsed.settings.mathTypes) || {}) }
+        }
       };
     }
   } catch (e) {
@@ -768,10 +797,6 @@ function saveGame() {
   }
 }
 
-/**
- * 装備配列から1リール（21コマ）の配列を生成する
- * 装備されたアイテムを21コマの中に均等配置し、残りの枠は「空きマス(null)」で埋める
- */
 function build21ReelStrip() {
   const strip = new Array(REEL_LENGTH).fill(null);
   const eq = gameState.equipped;
@@ -833,6 +858,8 @@ function switchTab(tabName) {
     renderEquipScreen();
   } else if (tabName === 'battle') {
     updateBattleUI();
+  } else if (tabName === 'subgame') {
+    updateMathEnabledSummary();
   }
 }
 
@@ -846,11 +873,12 @@ function switchSubMode(mode) {
   const mathBtn = document.getElementById('submode-math-btn');
 
   if (isTtt) {
-    tttBtn.className = 'py-1.5 rounded-lg text-xs font-black bg-amber-500 text-slate-950 transition';
-    mathBtn.className = 'py-1.5 rounded-lg text-xs font-black text-slate-400 transition';
+    tttBtn.className = 'py-1 rounded-lg text-xs font-black bg-amber-500 text-slate-950 transition';
+    mathBtn.className = 'py-1 rounded-lg text-xs font-black text-slate-400 transition';
   } else {
-    mathBtn.className = 'py-1.5 rounded-lg text-xs font-black bg-amber-500 text-slate-950 transition';
-    tttBtn.className = 'py-1.5 rounded-lg text-xs font-black text-slate-400 transition';
+    mathBtn.className = 'py-1 rounded-lg text-xs font-black bg-amber-500 text-slate-950 transition';
+    tttBtn.className = 'py-1 rounded-lg text-xs font-black text-slate-400 transition';
+    updateMathEnabledSummary();
     if (!currentMathQuestion) nextMathQuestion();
   }
 }
@@ -864,14 +892,46 @@ function updateHeaderAndSettingsUI() {
   if (setSoundBtn) {
     setSoundBtn.textContent = gameState.settings.sound ? 'ON' : 'OFF';
     setSoundBtn.className = gameState.settings.sound
-      ? 'px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold text-xs'
-      : 'px-3 py-1 rounded-lg bg-slate-700 text-slate-300 font-bold text-xs';
+      ? 'px-3 py-0.5 rounded-lg bg-emerald-600 text-white font-bold text-xs'
+      : 'px-3 py-0.5 rounded-lg bg-slate-700 text-slate-300 font-bold text-xs';
   }
 
   const setSpeedBtn = document.getElementById('set-speed-btn');
   if (setSpeedBtn) {
     setSpeedBtn.textContent = gameState.settings.fastSpin ? '高速 ⚡' : '標準';
   }
+
+  renderMathTypeSettings();
+}
+
+function renderMathTypeSettings() {
+  const container = document.getElementById('math-types-settings');
+  if (!container) return;
+  container.innerHTML = '';
+
+  const mathTypes = gameState.settings.mathTypes || defaultMathTypes();
+  MATH_TYPE_DEFS.forEach(def => {
+    const checked = !!mathTypes[def.id];
+    const label = document.createElement('label');
+    label.className = `flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
+      checked
+        ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-200'
+        : 'bg-slate-900 border-slate-700 text-slate-400'
+    }`;
+    label.innerHTML = `
+      <input type="checkbox" ${checked ? 'checked' : ''} class="accent-emerald-400 w-3.5 h-3.5">
+      <span>${def.label}</span>
+    `;
+    const checkbox = label.querySelector('input');
+    checkbox.onchange = () => {
+      sfx.tap();
+      gameState.settings.mathTypes[def.id] = checkbox.checked;
+      saveGame();
+      renderMathTypeSettings();
+      updateMathEnabledSummary();
+    };
+    container.appendChild(label);
+  });
 }
 
 function toggleSound() {
@@ -914,7 +974,7 @@ function initTicTacToe() {
 
   document.getElementById('ttt-open-chest-btn').classList.add('hidden');
   document.getElementById('ttt-status').textContent = 'あなたの番です（○）';
-  document.getElementById('ttt-status').className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-amber-300 border border-amber-500/30';
+  document.getElementById('ttt-status').className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-500/30';
   renderTicTacToeBoard();
 }
 
@@ -926,7 +986,7 @@ function renderTicTacToeBoard(winIndices = []) {
     const isWinCell = winIndices.includes(idx);
     const btn = document.createElement('button');
     // タップ・勝敗でサイズが一切変わらないよう固定（scaleなし）
-    btn.className = `w-full h-full rounded-xl flex items-center justify-center text-4xl font-black border-2 overflow-hidden ${
+    btn.className = `w-full h-full rounded-xl flex items-center justify-center text-3xl font-black border-2 overflow-hidden ${
       isWinCell
         ? 'bg-amber-500/30 border-amber-400 shadow-lg'
         : 'bg-slate-800/90 border-slate-700/80 hover:bg-slate-800'
@@ -1032,7 +1092,7 @@ function finishTttGame(result, winLine = []) {
     updateHeaderAndSettingsUI();
 
     statusEl.textContent = '🎉 勝利！宝箱を発見した！';
-    statusEl.className = 'text-xs font-black px-3 py-1 rounded-full bg-amber-500 text-slate-950';
+    statusEl.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950';
     pendingChestWon = true;
     document.getElementById('ttt-open-chest-btn').classList.remove('hidden');
 
@@ -1042,18 +1102,15 @@ function finishTttGame(result, winLine = []) {
   } else if (result === 'X') {
     sfx.damage();
     statusEl.textContent = '💀 敗北... 再戦しよう！';
-    statusEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-950 text-rose-300 border border-rose-600';
+    statusEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-600';
   } else {
     statusEl.textContent = '🤝 引き分け！もう一度勝負！';
-    statusEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-600';
+    statusEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600';
   }
 }
 
 /**
  * 小学生向け算数ゲーム
- * - 1桁+1桁, 1桁+2桁, 1桁-1桁, 2桁-1桁, 1桁×1桁, 1桁÷1桁, 2桁÷1桁
- * - 引き算はマイナスにならない（a >= b）
- * - 割り算は余りなし（a = answer * b）
  */
 let mathStreak = 0;
 let mathTotalCorrect = 0;
@@ -1064,14 +1121,28 @@ function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+function getEnabledMathTypes() {
+  const mt = gameState.settings.mathTypes || defaultMathTypes();
+  const enabled = MATH_TYPE_DEFS.filter(d => mt[d.id]);
+  return enabled.length > 0 ? enabled : MATH_TYPE_DEFS;
+}
+
+function updateMathEnabledSummary() {
+  const el = document.getElementById('math-enabled-summary');
+  if (!el) return;
+  const enabled = getEnabledMathTypes();
+  el.textContent = '出題中: ' + enabled.map(d => d.label).join(' / ');
+}
+
 function initMathGame() {
   sfx.tap();
   mathStreak = 0;
   mathLocked = false;
   document.getElementById('math-open-chest-btn').classList.add('hidden');
   document.getElementById('math-feedback').textContent = 'こたえをえらぼう！';
-  document.getElementById('math-feedback').className = 'h-5 text-xs font-bold text-amber-300 mb-1';
+  document.getElementById('math-feedback').className = 'h-4 text-xs font-bold text-amber-300 mb-0.5';
   updateMathStatsUI();
+  updateMathEnabledSummary();
   nextMathQuestion();
 }
 
@@ -1081,48 +1152,40 @@ function updateMathStatsUI() {
 }
 
 function generateMathProblem() {
-  const types = [
-    'add_1_1',
-    'add_1_2',
-    'sub_1_1',
-    'sub_2_1',
-    'mul_1_1',
-    'div_1_1',
-    'div_2_1'
-  ];
-  const type = types[randInt(0, types.length - 1)];
+  const enabled = getEnabledMathTypes();
+  const def = enabled[randInt(0, enabled.length - 1)];
+  const type = def.id;
 
   if (type === 'add_1_1') {
     const a = randInt(1, 9), b = randInt(1, 9);
-    return { label: '1桁+1桁', text: `${a} + ${b} = ?`, answer: a + b };
+    return { label: def.label, text: `${a} + ${b} = ?`, answer: a + b };
   }
   if (type === 'add_1_2') {
     const a = randInt(1, 9), b = randInt(10, 99);
-    return { label: '1桁+2桁', text: `${a} + ${b} = ?`, answer: a + b };
+    return { label: def.label, text: `${a} + ${b} = ?`, answer: a + b };
   }
   if (type === 'sub_1_1') {
     const a = randInt(1, 9), b = randInt(0, a);
-    return { label: '1桁-1桁', text: `${a} - ${b} = ?`, answer: a - b };
+    return { label: def.label, text: `${a} - ${b} = ?`, answer: a - b };
   }
   if (type === 'sub_2_1') {
     const a = randInt(10, 99), b = randInt(1, 9);
-    return { label: '2桁-1桁', text: `${a} - ${b} = ?`, answer: a - b };
+    return { label: def.label, text: `${a} - ${b} = ?`, answer: a - b };
   }
   if (type === 'mul_1_1') {
     const a = randInt(1, 9), b = randInt(1, 9);
-    return { label: '1桁×1桁', text: `${a} × ${b} = ?`, answer: a * b };
+    return { label: def.label, text: `${a} × ${b} = ?`, answer: a * b };
   }
   if (type === 'div_1_1') {
     const b = randInt(1, 9);
     const ans = randInt(1, Math.floor(9 / b));
-    return { label: '1桁÷1桁', text: `${ans * b} ÷ ${b} = ?`, answer: ans };
+    return { label: def.label, text: `${ans * b} ÷ ${b} = ?`, answer: ans };
   }
-  // div_2_1: 2桁÷1桁（余りなし）
   const b = randInt(2, 9);
   const minAns = Math.ceil(10 / b);
   const maxAns = Math.min(9, Math.floor(99 / b));
   const ans = minAns <= maxAns ? randInt(minAns, maxAns) : 1;
-  return { label: '2桁÷1桁', text: `${ans * b} ÷ ${b} = ?`, answer: ans };
+  return { label: def.label, text: `${ans * b} ÷ ${b} = ?`, answer: ans };
 }
 
 function nextMathQuestion() {
@@ -1146,7 +1209,7 @@ function nextMathQuestion() {
   choicesEl.innerHTML = '';
   shuffled.forEach(val => {
     const btn = document.createElement('button');
-    btn.className = 'py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-xl font-black text-white active:scale-95 transition';
+    btn.className = 'py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-xl font-black text-white active:scale-95 transition';
     btn.textContent = val;
     btn.onclick = () => handleMathAnswer(val);
     choicesEl.appendChild(btn);
@@ -1170,12 +1233,12 @@ function handleMathAnswer(val) {
       saveGame();
       updateHeaderAndSettingsUI();
       fb.textContent = '🎉 5問クリア！宝箱を獲得した！';
-      fb.className = 'h-5 text-xs font-black text-emerald-300 mb-1';
+      fb.className = 'h-4 text-xs font-black text-emerald-300 mb-0.5';
       document.getElementById('math-open-chest-btn').classList.remove('hidden');
       setTimeout(() => triggerChestModal('subgame'), 600);
     } else {
       fb.textContent = `⭕ せいかい！（あと${5 - mathStreak}問）`;
-      fb.className = 'h-5 text-xs font-black text-emerald-300 mb-1';
+      fb.className = 'h-4 text-xs font-black text-emerald-300 mb-0.5';
       setTimeout(nextMathQuestion, 650);
     }
   } else {
@@ -1183,10 +1246,10 @@ function handleMathAnswer(val) {
     mathStreak = 0;
     updateMathStatsUI();
     fb.textContent = `❌ ざんねん！こたえは ${currentMathQuestion.answer}`;
-    fb.className = 'h-5 text-xs font-black text-rose-400 mb-1';
+    fb.className = 'h-4 text-xs font-black text-rose-400 mb-0.5';
     setTimeout(() => {
       fb.textContent = 'こたえをえらぼう！';
-      fb.className = 'h-5 text-xs font-bold text-amber-300 mb-1';
+      fb.className = 'h-4 text-xs font-bold text-amber-300 mb-0.5';
       nextMathQuestion();
     }, 1100);
   }
@@ -1194,8 +1257,6 @@ function handleMathAnswer(val) {
 
 /**
  * 宝箱ガチャ抽選＆開封演出
- * - source === 'battle': コモン40%, アンコモン30%, レア15%, スーパーレア10%, レジェンダリー5%
- * - source === 'subgame': コモン50%, アンコモン30%, レア10%, スーパーレア8%, レジェンダリー2%
  */
 let currentRewardItem = null;
 
@@ -1204,29 +1265,17 @@ function rollChestItem(source = 'subgame') {
   let chosenRarity = 'common';
 
   if (source === 'battle') {
-    if (rand < 5) {
-      chosenRarity = 'legendary';      // 5%
-    } else if (rand < 15) {
-      chosenRarity = 'super_rare';     // 10%
-    } else if (rand < 30) {
-      chosenRarity = 'rare';           // 15%
-    } else if (rand < 60) {
-      chosenRarity = 'uncommon';       // 30%
-    } else {
-      chosenRarity = 'common';         // 40%
-    }
+    if (rand < 5) chosenRarity = 'legendary';
+    else if (rand < 15) chosenRarity = 'super_rare';
+    else if (rand < 30) chosenRarity = 'rare';
+    else if (rand < 60) chosenRarity = 'uncommon';
+    else chosenRarity = 'common';
   } else {
-    if (rand < 2) {
-      chosenRarity = 'legendary';      // 2%
-    } else if (rand < 10) {
-      chosenRarity = 'super_rare';     // 8%
-    } else if (rand < 20) {
-      chosenRarity = 'rare';           // 10%
-    } else if (rand < 50) {
-      chosenRarity = 'uncommon';       // 30%
-    } else {
-      chosenRarity = 'common';         // 50%
-    }
+    if (rand < 2) chosenRarity = 'legendary';
+    else if (rand < 10) chosenRarity = 'super_rare';
+    else if (rand < 20) chosenRarity = 'rare';
+    else if (rand < 50) chosenRarity = 'uncommon';
+    else chosenRarity = 'common';
   }
 
   const candidates = ITEMS_DB.filter(item => item.rarity === chosenRarity);
@@ -1299,9 +1348,9 @@ function setInvFilter(filter) {
   currentInvFilter = filter;
   document.querySelectorAll('.inv-filter-btn').forEach(btn => {
     if (btn.dataset.filter === filter) {
-      btn.className = 'inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 shrink-0';
+      btn.className = 'inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-amber-500 text-slate-950 shrink-0';
     } else {
-      btn.className = 'inv-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 shrink-0';
+      btn.className = 'inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 shrink-0';
     }
   });
   renderInventoryList();
@@ -1319,16 +1368,16 @@ function renderEquipScreen() {
     if (itemId && ITEM_MAP[itemId]) {
       const item = ITEM_MAP[itemId];
       const rar = RARITIES[item.rarity];
-      slotBtn.className = `h-16 rounded-xl border-2 p-1 flex flex-col items-center justify-center relative transition active:scale-95 ${rar.colorClass}`;
+      slotBtn.className = `h-13 rounded-xl border-2 p-1 flex flex-col items-center justify-center relative transition active:scale-95 ${rar.colorClass}`;
       slotBtn.innerHTML = `
-        <span class="absolute top-0.5 right-1 text-[9px] opacity-80">✕</span>
-        <span class="text-xl leading-none">${item.icon}</span>
-        <span class="text-[9px] font-bold truncate w-full text-center mt-1">${item.name}</span>
+        <span class="absolute top-0.5 right-1 text-[8px] opacity-80">✕</span>
+        <span class="text-base leading-none">${item.icon}</span>
+        <span class="text-[8.5px] font-bold truncate w-full text-center mt-0.5">${item.name}</span>
       `;
       slotBtn.onclick = () => unequipSlot(i);
     } else {
-      slotBtn.className = 'h-16 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 flex flex-col items-center justify-center text-slate-600';
-      slotBtn.innerHTML = `<span class="text-xs">+</span><span class="text-[9px]">空き枠</span>`;
+      slotBtn.className = 'h-13 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 flex flex-col items-center justify-center text-slate-600';
+      slotBtn.innerHTML = `<span class="text-xs leading-none">+</span><span class="text-[8.5px]">空き枠</span>`;
     }
     slotsGrid.appendChild(slotBtn);
   }
@@ -1343,11 +1392,11 @@ function renderEquipScreen() {
     if (itemId && ITEM_MAP[itemId]) {
       const item = ITEM_MAP[itemId];
       const rar = RARITIES[item.rarity];
-      cell.className = `w-6 h-6 rounded border flex items-center justify-center text-xs ${rar.colorClass}`;
+      cell.className = `w-5 h-5 rounded border flex items-center justify-center text-[10px] ${rar.colorClass}`;
       cell.textContent = item.icon;
     } else {
       emptyCount++;
-      cell.className = 'w-6 h-6 rounded border border-slate-800 bg-slate-950 flex items-center justify-center text-[9px] text-slate-600';
+      cell.className = 'w-5 h-5 rounded border border-slate-800 bg-slate-950 flex items-center justify-center text-[8px] text-slate-600';
       cell.textContent = '・';
     }
     previewEl.appendChild(cell);
@@ -1355,6 +1404,7 @@ function renderEquipScreen() {
   document.getElementById('reel-fill-info').textContent = `アイテム: ${21 - emptyCount}コマ / 空き: ${emptyCount}コマ`;
 
   renderInventoryList();
+  renderMathTypeSettings();
 }
 
 function renderInventoryList() {
@@ -1373,7 +1423,7 @@ function renderInventoryList() {
     .sort((a, b) => rarityOrder[b.rarity] - rarityOrder[a.rarity]);
 
   if (ownedItems.length === 0) {
-    listEl.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-500">該当する所持アイテムがありません。<br>丸バツゲームに勝って宝箱を開けよう！</div>`;
+    listEl.innerHTML = `<div class="col-span-2 text-center py-4 text-xs text-slate-500">該当する所持アイテムがありません。<br>丸バツゲームに勝って宝箱を開けよう！</div>`;
     return;
   }
 
@@ -1384,16 +1434,16 @@ function renderInventoryList() {
     const rar = RARITIES[item.rarity];
 
     const card = document.createElement('button');
-    card.className = `rounded-xl border p-2 text-left flex items-center gap-2 transition active:scale-95 relative ${rar.colorClass} ${avail <= 0 ? 'opacity-50' : ''}`;
+    card.className = `rounded-xl border p-1.5 text-left flex items-center gap-1.5 transition active:scale-95 relative ${rar.colorClass} ${avail <= 0 ? 'opacity-50' : ''}`;
     card.innerHTML = `
-      <div class="w-9 h-9 rounded-lg bg-black/30 flex items-center justify-center text-xl shrink-0">${item.icon}</div>
+      <div class="w-8 h-8 rounded-lg bg-black/30 flex items-center justify-center text-lg shrink-0">${item.icon}</div>
       <div class="min-w-0 flex-1">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[9px] font-black px-1 rounded bg-black/40">${rar.short}</span>
-          <span class="text-[10px] font-bold">残 ${avail}/${total}</span>
+          <span class="text-[8.5px] font-black px-1 rounded bg-black/40">${rar.short}</span>
+          <span class="text-[9.5px] font-bold">残 ${avail}/${total}</span>
         </div>
-        <div class="text-[11px] font-bold truncate mt-0.5">${item.name}</div>
-        <div class="text-[10px] opacity-90">${item.desc}</div>
+        <div class="text-[10.5px] font-bold truncate mt-0.5">${item.name}</div>
+        <div class="text-[9.5px] opacity-90">${item.desc}</div>
       </div>
     `;
     card.onclick = () => equipItem(item.id);
@@ -1522,10 +1572,10 @@ function updateBattleUI(highlightCells = []) {
   const badgeContainer = document.getElementById('enemy-status-badges');
   badgeContainer.innerHTML = '';
   if (enemyState.poisonTurns > 0) {
-    badgeContainer.innerHTML += `<span class="px-2 py-0.5 rounded-md bg-emerald-950 border border-emerald-500/60 text-emerald-300 text-[10px] font-bold">🧪 毒 ${enemyState.poisonDmg}ダメ (残${enemyState.poisonTurns}T)</span>`;
+    badgeContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded-md bg-emerald-950 border border-emerald-500/60 text-emerald-300 text-[9.5px] font-bold">🧪 毒 ${enemyState.poisonDmg}ダメ (残${enemyState.poisonTurns}T)</span>`;
   }
   if (enemyState.isStunned) {
-    badgeContainer.innerHTML += `<span class="px-2 py-0.5 rounded-md bg-amber-950 border border-amber-400/60 text-amber-300 text-[10px] font-bold">⚡ 麻痺中</span>`;
+    badgeContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded-md bg-amber-950 border border-amber-400/60 text-amber-300 text-[9.5px] font-bold">⚡ 麻痺中</span>`;
   }
 
   document.getElementById('player-lv').textContent = gameState.player.lv;
@@ -1545,7 +1595,7 @@ function renderSlotGrid(highlightCells = [], spinningReels = [false, false, fals
   for (let col = 0; col < 5; col++) {
     const reelCol = document.createElement('div');
     reelCol.id = `reel-col-${col}`;
-    reelCol.className = `reel-window flex flex-col gap-1.5 rounded-lg p-1 border border-slate-800 ${spinningReels[col] ? 'reel-spinning' : ''}`;
+    reelCol.className = `reel-window flex flex-col gap-1 rounded-lg p-0.5 border border-slate-800 ${spinningReels[col] ? 'reel-spinning' : ''}`;
 
     for (let row = 0; row < 3; row++) {
       const itemId = currentSlotMatrix[col][row];
@@ -1555,14 +1605,14 @@ function renderSlotGrid(highlightCells = [], spinningReels = [false, false, fals
       if (itemId && ITEM_MAP[itemId]) {
         const item = ITEM_MAP[itemId];
         const rar = RARITIES[item.rarity];
-        cell.className = `slot-cell-inner h-14 rounded-lg border flex flex-col items-center justify-center p-0.5 transition-transform ${rar.colorClass} ${isHighlighted ? 'cell-highlight' : ''}`;
+        cell.className = `slot-cell-inner h-12 rounded-md border flex flex-col items-center justify-center p-0.5 transition-transform ${rar.colorClass} ${isHighlighted ? 'cell-highlight' : ''}`;
         cell.innerHTML = `
-          <span class="text-xl leading-none">${item.icon}</span>
-          <span class="text-[9px] font-black mt-0.5 tracking-tighter">${getShortStatLabel(item)}</span>
+          <span class="text-lg leading-none">${item.icon}</span>
+          <span class="text-[8.5px] font-black mt-0.5 tracking-tighter leading-none">${getShortStatLabel(item)}</span>
         `;
       } else {
-        cell.className = `slot-cell-inner h-14 rounded-lg border border-slate-800/80 bg-slate-900/50 flex flex-col items-center justify-center text-slate-600`;
-        cell.innerHTML = `<span class="text-sm opacity-40">✦</span>`;
+        cell.className = `slot-cell-inner h-12 rounded-md border border-slate-800/80 bg-slate-900/50 flex flex-col items-center justify-center text-slate-600`;
+        cell.innerHTML = `<span class="text-xs opacity-40">✦</span>`;
       }
       reelCol.appendChild(cell);
     }
@@ -1585,7 +1635,7 @@ function setBattleLog(text) {
 function showDamagePopup(anchorId, text, colorClass = 'text-rose-400') {
   const anchor = document.getElementById(anchorId);
   const el = document.createElement('div');
-  el.className = `damage-popup absolute font-black text-lg drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] whitespace-nowrap z-30 ${colorClass}`;
+  el.className = `damage-popup absolute font-black text-base drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] whitespace-nowrap z-30 ${colorClass}`;
   el.textContent = text;
   anchor.appendChild(el);
   setTimeout(() => el.remove(), 1550);
