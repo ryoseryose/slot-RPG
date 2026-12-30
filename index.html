@@ -763,7 +763,6 @@ const defaultState = () => ({
     psn_c: 1,
     arw_c: 1
   },
-  // 同種入手による+1%能力追加カウント
   mastery: {},
   equipped: ['wpn_c', 'wpn_c', 'shd_c', 'shd_c', 'psn_c', 'arw_c'],
   settings: {
@@ -1314,11 +1313,9 @@ function openChestAnimation() {
 
   sfx.chestOpen(item.rarity);
 
-  // 同種入手で+1%能力追加
   gameState.mastery[item.id] = (gameState.mastery[item.id] || 0) + 1;
   gameState.inventory[item.id] = (gameState.inventory[item.id] || 0) + 1;
 
-  // 20個貯まったら次のレアリティへ進化
   const evolvedList = [];
   let curItem = item;
   while ((gameState.inventory[curItem.id] || 0) >= EVOLVE_THRESHOLD) {
@@ -1328,7 +1325,6 @@ function openChestAnimation() {
     gameState.inventory[curItem.id] -= EVOLVE_THRESHOLD;
     gameState.inventory[nextItem.id] = (gameState.inventory[nextItem.id] || 0) + 1;
 
-    // 装備中の該当アイテムを最大20個分まで進化先へ引き継ぎ
     let replaced = 0;
     gameState.equipped = gameState.equipped.map(eqId => {
       if (eqId === curItem.id && replaced < EVOLVE_THRESHOLD) {
@@ -1588,11 +1584,12 @@ function initBattleEnemy() {
   const stg = gameState.stage;
   const tpl = ENEMY_TEMPLATES[(stg - 1) % ENEMY_TEMPLATES.length];
   const loopIndex = Math.floor((stg - 1) / ENEMY_TEMPLATES.length);
-  const loopMult = 1 + loopIndex * 0.85;
-  const stageScale = 1 + (stg - 1) * 0.18;
+  // 敵の強さ緩和（ステージ18付近でも突破しやすく調整）
+  const loopMult = 1 + loopIndex * 0.35;
+  const stageScale = 1 + (stg - 1) * 0.09;
 
   const maxHp = Math.round(tpl.baseHp * stageScale * loopMult);
-  const baseAtk = Math.round(tpl.baseAtk * (1 + (stg - 1) * 0.12) * loopMult);
+  const baseAtk = Math.round(tpl.baseAtk * (1 + (stg - 1) * 0.06) * loopMult);
   const suffix = LOOP_SUFFIXES[Math.min(loopIndex, LOOP_SUFFIXES.length - 1)] || '';
 
   enemyState = {
