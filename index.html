@@ -345,13 +345,12 @@
           </div>
         </div>
 
-        <!-- 3×3 ボード（タップ・勝敗で枠やマスサイズが一切変わらないよう固定） -->
+        <!-- 3×3 ボード -->
         <div class="my-auto flex flex-col items-center justify-center shrink-0">
           <div id="ttt-board" class="grid grid-cols-3 gap-2 p-2.5 rounded-2xl bg-slate-900/95 border-2 border-amber-500/40 shadow-2xl w-[264px] h-[264px]">
             <!-- JSで9マス生成 -->
           </div>
 
-          <!-- リトライ・結果アクションエリア -->
           <div class="mt-2 h-10 flex items-center justify-center gap-2 w-full">
             <button id="ttt-reset-btn" onclick="initTicTacToe()" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 shadow active:scale-95 transition">
               🔄 盤面をリセット / 再戦
@@ -386,21 +385,18 @@
           <p class="text-[11px] text-slate-400">5問クリアで宝箱をゲット！（設定で出題種別を変更可能）</p>
         </div>
 
-        <!-- 進捗＆スコアバー -->
         <div class="my-1.5 flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 text-[11px] shrink-0">
           <span class="font-bold text-emerald-300">クリア: <span id="math-streak">0</span> / 5問</span>
           <span id="math-type-badge" class="px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-amber-500/30 text-[10px] font-bold">1桁+1桁</span>
           <span class="font-bold text-slate-300">累計正解: <span id="math-total">0</span></span>
         </div>
 
-        <!-- 問題カード -->
         <div class="my-auto flex flex-col items-center w-full shrink-0">
           <div class="w-full rounded-2xl bg-slate-900/95 border-2 border-amber-500/40 p-4 text-center shadow-xl">
             <div id="math-feedback" class="h-4 text-xs font-bold text-amber-300 mb-0.5">こたえをえらぼう！</div>
             <div id="math-question" class="text-3xl font-black tracking-wider text-white my-1.5">7 + 5 = ?</div>
           </div>
 
-          <!-- 4択ボタン -->
           <div id="math-choices" class="grid grid-cols-2 gap-2 w-full mt-3">
             <!-- JSで4択生成 -->
           </div>
@@ -415,7 +411,6 @@
           </div>
         </div>
 
-        <!-- 出題パターン一覧 -->
         <div id="math-enabled-summary" class="rounded-xl bg-slate-900/80 border border-slate-800 p-1.5 text-[10px] text-slate-400 text-center shrink-0">
           出題中: 全種別
         </div>
@@ -430,14 +425,12 @@
           <h2 class="text-xs font-black text-amber-300 flex items-center gap-1.5">🎰 スロットリール編成</h2>
           <span class="text-[11px] font-bold text-slate-300">装備中: <span id="equip-slot-count" class="text-amber-400">0</span> / 8枠</span>
         </div>
-        <p class="text-[10px] text-slate-400 mb-1.5">セットした装備が各リール（全21コマ）に均等配置されます。タップで外せます。</p>
+        <p class="text-[10px] text-slate-400 mb-1.5">同種入手で+1%強化、20個で次レアリティへ進化！タップで外せます。</p>
 
-        <!-- 8つの装備スロット -->
         <div id="equipped-slots-grid" class="grid grid-cols-4 gap-1 mb-2">
           <!-- JSで8枠描画 -->
         </div>
 
-        <!-- 21コマ配列プレビュー -->
         <div class="bg-black/50 rounded-xl p-1.5 border border-slate-800">
           <div class="flex justify-between items-center text-[9.5px] text-slate-400 mb-1">
             <span>📊 1リール（21コマ）配列プレビュー</span>
@@ -456,7 +449,6 @@
           <span class="text-[9.5px] text-slate-400">タップで装備に追加</span>
         </div>
 
-        <!-- 種類フィルタ -->
         <div class="flex gap-1 mb-1.5 overflow-x-auto no-scrollbar pb-0.5">
           <button onclick="setInvFilter('all')" data-filter="all" class="inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-amber-500 text-slate-950 shrink-0">すべて</button>
           <button onclick="setInvFilter('weapon')" data-filter="weapon" class="inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 shrink-0">⚔️ 武器</button>
@@ -465,7 +457,6 @@
           <button onclick="setInvFilter('arrow')" data-filter="arrow" class="inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 shrink-0">⚡ 麻痺矢</button>
         </div>
 
-        <!-- アイテムリスト -->
         <div id="inventory-list" class="grid grid-cols-2 gap-1.5 overflow-y-auto no-scrollbar max-h-[210px] pr-0.5">
           <!-- JSで所持アイテム描画 -->
         </div>
@@ -485,7 +476,6 @@
           <button id="set-speed-btn" onclick="toggleSpeed()" class="px-3 py-0.5 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 font-bold text-xs">標準</button>
         </div>
 
-        <!-- 算数ゲーム出題種別チェックボックス -->
         <div class="pt-1.5 border-t border-slate-800">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-[11px] font-bold text-emerald-300">🧮 算数ゲームの出題種類</span>
@@ -533,7 +523,6 @@
       <h3 id="chest-modal-title" class="font-cinzel text-lg font-black text-amber-300 tracking-wide">TREASURE CHEST</h3>
       <p id="chest-modal-sub" class="text-xs text-slate-300 mt-1">宝箱をタップして開封しよう！</p>
 
-      <!-- 未開封状態 -->
       <div id="chest-closed-view" onclick="openChestAnimation()" class="my-7 cursor-pointer flex flex-col items-center">
         <div class="w-28 h-28 rounded-3xl bg-amber-500/10 border-2 border-amber-400/50 flex items-center justify-center shadow-inner animate-chest-shake">
           <span class="text-6xl">🧰</span>
@@ -541,7 +530,6 @@
         <span class="mt-3 px-4 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black animate-pulse">TAP TO OPEN!</span>
       </div>
 
-      <!-- 開封結果表示 -->
       <div id="chest-opened-view" class="hidden my-4 flex flex-col items-center">
         <div id="reward-rarity-badge" class="px-3 py-0.5 rounded-full text-xs font-black tracking-wider mb-2 border">
           LEGENDARY
@@ -577,6 +565,9 @@
  * 1. マスターデータ定義（全20種アイテム・レアリティ・敵モンスター）
  * ============================================================================
  */
+const RARITY_ORDER = ['common', 'uncommon', 'rare', 'super_rare', 'legendary'];
+const EVOLVE_THRESHOLD = 20;
+
 const RARITIES = {
   common:     { id: 'common',     name: 'コモン',       short: 'C',  rate: 50, colorClass: 'rarity-common',     badgeClass: 'bg-slate-700 text-slate-200 border-slate-500' },
   uncommon:   { id: 'uncommon',   name: 'アンコモン',   short: 'UC', rate: 30, colorClass: 'rarity-uncommon',   badgeClass: 'bg-emerald-900 text-emerald-200 border-emerald-500' },
@@ -585,7 +576,6 @@ const RARITIES = {
   legendary:  { id: 'legendary',  name: 'レジェンダリー', short: 'LR', rate: 2,  colorClass: 'rarity-legendary',  badgeClass: 'bg-amber-800 text-amber-200 border-amber-300' }
 };
 
-// 全20種アイテム（4種類 × 5レアリティ）
 const ITEMS_DB = [
   { id: 'wpn_c',  type: 'weapon', rarity: 'common',     name: '錆びた短剣',       icon: '🗡️', value: 10, desc: '攻撃力 +10' },
   { id: 'wpn_uc', type: 'weapon', rarity: 'uncommon',   name: '鋼鉄のロングソード', icon: '⚔️', value: 20, desc: '攻撃力 +20' },
@@ -613,6 +603,22 @@ const ITEMS_DB = [
 ];
 
 const ITEM_MAP = Object.fromEntries(ITEMS_DB.map(item => [item.id, item]));
+
+function getNextRarityItem(item) {
+  const idx = RARITY_ORDER.indexOf(item.rarity);
+  if (idx < 0 || idx >= RARITY_ORDER.length - 1) return null;
+  const nextRarity = RARITY_ORDER[idx + 1];
+  return ITEMS_DB.find(it => it.type === item.type && it.rarity === nextRarity) || null;
+}
+
+function getMasteryBonusPct(itemId) {
+  return Math.max(0, (gameState.mastery && gameState.mastery[itemId]) || 0);
+}
+
+function getEffectiveItemValue(item, mult = 1) {
+  const masteryMult = 1 + getMasteryBonusPct(item.id) / 100;
+  return Math.round(item.value * mult * masteryMult);
+}
 
 const ENEMY_TEMPLATES = [
   { name: 'ゴブリン斥候',     emoji: '👺', baseHp: 55,  baseAtk: 4 },
@@ -757,6 +763,8 @@ const defaultState = () => ({
     psn_c: 1,
     arw_c: 1
   },
+  // 同種入手による+1%能力追加カウント
+  mastery: {},
   equipped: ['wpn_c', 'wpn_c', 'shd_c', 'shd_c', 'psn_c', 'arw_c'],
   settings: {
     sound: true,
@@ -776,6 +784,7 @@ function loadGame() {
         ...defaultState(),
         ...parsed,
         player: { ...defaultState().player, ...(parsed.player || {}) },
+        mastery: { ...(parsed.mastery || {}) },
         settings: {
           ...defaultState().settings,
           ...(parsed.settings || {}),
@@ -985,7 +994,6 @@ function renderTicTacToeBoard(winIndices = []) {
   tttBoard.forEach((cell, idx) => {
     const isWinCell = winIndices.includes(idx);
     const btn = document.createElement('button');
-    // タップ・勝敗でサイズが一切変わらないよう固定（scaleなし）
     btn.className = `w-full h-full rounded-xl flex items-center justify-center text-3xl font-black border-2 overflow-hidden ${
       isWinCell
         ? 'bg-amber-500/30 border-amber-400 shadow-lg'
@@ -1257,6 +1265,8 @@ function handleMathAnswer(val) {
 
 /**
  * 宝箱ガチャ抽選＆開封演出
+ * - battle: コモン10%, アンコモン30%, レア30%, スーパーレア15%, レジェンダリー5%
+ * - subgame: コモン50%, アンコモン30%, レア10%, スーパーレア8%, レジェンダリー2%
  */
 let currentRewardItem = null;
 
@@ -1265,11 +1275,11 @@ function rollChestItem(source = 'subgame') {
   let chosenRarity = 'common';
 
   if (source === 'battle') {
-    if (rand < 5) chosenRarity = 'legendary';
-    else if (rand < 15) chosenRarity = 'super_rare';
-    else if (rand < 30) chosenRarity = 'rare';
-    else if (rand < 60) chosenRarity = 'uncommon';
-    else chosenRarity = 'common';
+    if (rand < 5) chosenRarity = 'legendary';        // 5%
+    else if (rand < 20) chosenRarity = 'super_rare';  // 15%
+    else if (rand < 50) chosenRarity = 'rare';        // 30%
+    else if (rand < 80) chosenRarity = 'uncommon';    // 30%
+    else chosenRarity = 'common';                     // 10%
   } else {
     if (rand < 2) chosenRarity = 'legendary';
     else if (rand < 10) chosenRarity = 'super_rare';
@@ -1304,12 +1314,39 @@ function openChestAnimation() {
 
   sfx.chestOpen(item.rarity);
 
+  // 同種入手で+1%能力追加
+  gameState.mastery[item.id] = (gameState.mastery[item.id] || 0) + 1;
   gameState.inventory[item.id] = (gameState.inventory[item.id] || 0) + 1;
+
+  // 20個貯まったら次のレアリティへ進化
+  const evolvedList = [];
+  let curItem = item;
+  while ((gameState.inventory[curItem.id] || 0) >= EVOLVE_THRESHOLD) {
+    const nextItem = getNextRarityItem(curItem);
+    if (!nextItem) break;
+
+    gameState.inventory[curItem.id] -= EVOLVE_THRESHOLD;
+    gameState.inventory[nextItem.id] = (gameState.inventory[nextItem.id] || 0) + 1;
+
+    // 装備中の該当アイテムを最大20個分まで進化先へ引き継ぎ
+    let replaced = 0;
+    gameState.equipped = gameState.equipped.map(eqId => {
+      if (eqId === curItem.id && replaced < EVOLVE_THRESHOLD) {
+        replaced++;
+        return nextItem.id;
+      }
+      return eqId;
+    });
+
+    evolvedList.push(`${curItem.name} → ${nextItem.name}`);
+    curItem = nextItem;
+  }
+
   saveGame();
 
   document.getElementById('chest-closed-view').classList.add('hidden');
   document.getElementById('chest-opened-view').classList.remove('hidden');
-  document.getElementById('chest-modal-title').textContent = 'ITEM GET!';
+  document.getElementById('chest-modal-title').textContent = evolvedList.length > 0 ? 'EVOLUTION!' : 'ITEM GET!';
   document.getElementById('chest-modal-sub').textContent = '新たな装備を獲得した！';
 
   const badge = document.getElementById('reward-rarity-badge');
@@ -1319,9 +1356,17 @@ function openChestAnimation() {
   const card = document.getElementById('reward-card');
   card.className = `w-32 h-32 rounded-2xl border-2 flex flex-col items-center justify-center p-2 mb-3 ${rar.colorClass}`;
 
+  const bonusPct = getMasteryBonusPct(item.id);
   document.getElementById('reward-icon').textContent = item.icon;
-  document.getElementById('reward-stat').textContent = item.desc;
+  document.getElementById('reward-stat').textContent = `${item.desc} (+${bonusPct}%)`;
   document.getElementById('reward-name').textContent = item.name;
+
+  const descEl = document.getElementById('reward-desc');
+  if (evolvedList.length > 0) {
+    descEl.innerHTML = `<span class="text-amber-300 font-bold">✨ 20個達成で進化！</span><br>${evolvedList.join(' / ')}`;
+  } else {
+    descEl.textContent = `同種熟練度 +1%（計+${bonusPct}%）・進化まであと ${Math.max(0, EVOLVE_THRESHOLD - (gameState.inventory[item.id] || 0))}個`;
+  }
 }
 
 function closeChestModal() {
@@ -1329,6 +1374,7 @@ function closeChestModal() {
   document.getElementById('chest-modal').classList.add('hidden');
   currentRewardItem = null;
   if (currentTab === 'equip') renderEquipScreen();
+  if (currentTab === 'battle') updateBattleUI();
 }
 
 function debugGiveChest() {
@@ -1368,9 +1414,11 @@ function renderEquipScreen() {
     if (itemId && ITEM_MAP[itemId]) {
       const item = ITEM_MAP[itemId];
       const rar = RARITIES[item.rarity];
+      const bonusPct = getMasteryBonusPct(item.id);
       slotBtn.className = `h-13 rounded-xl border-2 p-1 flex flex-col items-center justify-center relative transition active:scale-95 ${rar.colorClass}`;
       slotBtn.innerHTML = `
         <span class="absolute top-0.5 right-1 text-[8px] opacity-80">✕</span>
+        ${bonusPct > 0 ? `<span class="absolute top-0.5 left-1 text-[7.5px] font-black text-amber-300">+${bonusPct}%</span>` : ''}
         <span class="text-base leading-none">${item.icon}</span>
         <span class="text-[8.5px] font-bold truncate w-full text-center mt-0.5">${item.name}</span>
       `;
@@ -1432,6 +1480,8 @@ function renderInventoryList() {
     const used = usedCounts[item.id] || 0;
     const avail = total - used;
     const rar = RARITIES[item.rarity];
+    const bonusPct = getMasteryBonusPct(item.id);
+    const effVal = getEffectiveItemValue(item, 1);
 
     const card = document.createElement('button');
     card.className = `rounded-xl border p-1.5 text-left flex items-center gap-1.5 transition active:scale-95 relative ${rar.colorClass} ${avail <= 0 ? 'opacity-50' : ''}`;
@@ -1443,12 +1493,20 @@ function renderInventoryList() {
           <span class="text-[9.5px] font-bold">残 ${avail}/${total}</span>
         </div>
         <div class="text-[10.5px] font-bold truncate mt-0.5">${item.name}</div>
-        <div class="text-[9.5px] opacity-90">${item.desc}</div>
+        <div class="text-[9.5px] opacity-90">${formatEffectiveStat(item, effVal)}${bonusPct > 0 ? ` (+${bonusPct}%)` : ''}</div>
       </div>
     `;
     card.onclick = () => equipItem(item.id);
     listEl.appendChild(card);
   });
+}
+
+function formatEffectiveStat(item, effVal) {
+  if (item.type === 'weapon') return `攻撃力 +${effVal}`;
+  if (item.type === 'shield') return `防御力 +${effVal}`;
+  if (item.type === 'poison') return `毒 ${effVal}ダメ/3T`;
+  if (item.type === 'arrow')  return `麻痺率 ${Math.min(95, effVal)}%`;
+  return item.desc;
 }
 
 function equipItem(itemId) {
@@ -1621,10 +1679,11 @@ function renderSlotGrid(highlightCells = [], spinningReels = [false, false, fals
 }
 
 function getShortStatLabel(item) {
-  if (item.type === 'weapon') return `攻+${item.value}`;
-  if (item.type === 'shield') return `防+${item.value}`;
-  if (item.type === 'poison') return `毒${item.value}`;
-  if (item.type === 'arrow')  return `麻${item.value}%`;
+  const val = getEffectiveItemValue(item, 1);
+  if (item.type === 'weapon') return `攻+${val}`;
+  if (item.type === 'shield') return `防+${val}`;
+  if (item.type === 'poison') return `毒${val}`;
+  if (item.type === 'arrow')  return `麻${Math.min(95, val)}%`;
   return '';
 }
 
@@ -1844,7 +1903,7 @@ function evaluateSlotMatrix(matrix) {
 
       const item = ITEM_MAP[itemId];
       const mult = bonusMap[`${col},${row}`] || 1;
-      const val = Math.round(item.value * mult);
+      const val = getEffectiveItemValue(item, mult);
 
       if (item.type === 'weapon') totalAtk += val;
       if (item.type === 'shield') totalDef += val;
@@ -1998,12 +2057,12 @@ function openHelpModal() {
         <p class="text-slate-400">丸バツ探索の勝利や算数ゲーム5問クリアで宝箱をGET！</p>
       </div>
       <div>
-        <strong class="text-amber-300">2. 🎒 スロットリール編成</strong>
-        <p class="text-slate-400">「装備・設定」画面で最大8個のアイテムをセットすると、1リール21コマの配列に組み込まれます。</p>
+        <strong class="text-amber-300">2. 🎒 強化・進化システム</strong>
+        <p class="text-slate-400">同種入手で+1%強化、20個貯まると次のレアリティへ進化します。</p>
       </div>
       <div>
-        <strong class="text-amber-300">3. 🎰 スロットバトル</strong>
-        <p class="text-slate-400">勝利時も宝箱が出現（コモン40%・アンコモン30%・レア15%・Sレア10%・レジェンド5%）。</p>
+        <strong class="text-amber-300">3. 🎰 スロットバトル勝利宝箱</strong>
+        <p class="text-slate-400">コモン10%・アンコモン30%・レア30%・Sレア15%・レジェンド5%。</p>
       </div>
     </div>`,
     [{ text: '閉じる', class: 'w-full btn-gold py-2 rounded-xl font-black text-xs text-slate-950', onClick: closeDialog }]
