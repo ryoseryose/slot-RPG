@@ -214,43 +214,46 @@
 
     <!-- ==================== 1. メインゲーム画面（スロットバトル） ==================== -->
     <section id="view-battle" class="h-full flex flex-col justify-between px-2.5 py-1.5 overflow-y-auto no-scrollbar gap-1">
-      <!-- 敵モンスターエリア -->
-      <div id="enemy-panel" class="relative rounded-xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 border border-slate-700/80 px-2.5 py-2 shadow-lg shrink-0">
-        <div class="flex justify-between items-center mb-1">
+      <!-- 敵モンスターエリア（拡張・情報量増量） -->
+      <div id="enemy-panel" class="relative rounded-xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 border border-slate-700/80 px-3 py-2.5 shadow-lg shrink-0">
+        <div class="flex justify-between items-center mb-1.5">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-rose-950 text-rose-300 border border-rose-700/60 shrink-0">STAGE <span id="battle-stage">1</span></span>
+            <span id="enemy-loop-badge" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-950/80 text-amber-300 border border-amber-600/50 shrink-0">×1.00</span>
             <h2 id="enemy-name" class="font-bold text-xs text-slate-100 truncate">ゴブリン斥候</h2>
           </div>
-          <div class="flex items-center gap-1 text-[10px] text-slate-400 shrink-0">
-            <span>攻撃: 🎲+</span>
+          <div class="flex items-center gap-1 text-[10px] text-slate-300 shrink-0">
+            <span>ATK: 🎲+</span>
             <span id="enemy-base-atk" class="text-rose-400 font-bold">4</span>
+            <span class="text-slate-500">(max <span id="enemy-max-atk">10</span>)</span>
           </div>
         </div>
 
-        <!-- 敵ビジュアル＆状態異常バッジ -->
-        <div class="flex items-center gap-2.5">
-          <div class="relative w-12 h-12 rounded-xl bg-slate-800/90 border border-slate-600/60 flex items-center justify-center shrink-0 shadow-inner">
-            <span id="enemy-emoji" class="text-3xl transition-transform duration-200">👺</span>
+        <!-- 敵ビジュアル＆ステータス詳細 -->
+        <div class="flex items-center gap-3">
+          <div class="relative w-14 h-14 rounded-xl bg-slate-800/90 border border-slate-600/60 flex flex-col items-center justify-center shrink-0 shadow-inner">
+            <span id="enemy-emoji" class="text-3xl leading-none transition-transform duration-200">👺</span>
+            <span id="enemy-hp-pct" class="text-[8.5px] font-black text-rose-300/90 mt-0.5 leading-none">100%</span>
             <!-- ダメージポップアップコンテナ -->
             <div id="enemy-popup-anchor" class="absolute inset-0 flex items-center justify-center pointer-events-none"></div>
           </div>
 
           <div class="flex-1 min-w-0">
             <!-- HPバー -->
-            <div class="flex justify-between text-[11px] mb-0.5">
+            <div class="flex justify-between text-[11px] mb-1">
               <span class="text-slate-400 font-medium">ENEMY HP</span>
               <span class="font-bold text-rose-300"><span id="enemy-hp">60</span> / <span id="enemy-max-hp">60</span></span>
             </div>
-            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
               <div id="enemy-hp-bar" class="h-full bg-gradient-to-r from-rose-600 to-red-400 rounded-full transition-all duration-300" style="width: 100%"></div>
             </div>
 
-            <!-- 状態異常（毒・麻痺）＆敵サイコロ結果 -->
-            <div class="flex items-center justify-between mt-1 min-h-[20px]">
+            <!-- 状態異常（毒・麻痺）・毒予想・敵サイコロ結果 -->
+            <div class="flex items-center justify-between gap-1.5 mt-1.5 min-h-[22px]">
               <div id="enemy-status-badges" class="flex flex-wrap gap-1">
-                <!-- JSで毒・麻痺バッジ描画 -->
+                <span class="px-1.5 py-0.5 rounded-md bg-slate-800/80 border border-slate-700 text-slate-400 text-[9px]">状態異常なし</span>
               </div>
-              <div id="enemy-dice-box" class="hidden items-center gap-1 bg-slate-800 border border-rose-500/50 px-1.5 py-0.5 rounded-md text-[10px]">
+              <div id="enemy-dice-box" class="hidden items-center gap-1 bg-slate-800 border border-rose-500/50 px-1.5 py-0.5 rounded-md text-[10px] shrink-0">
                 <span id="enemy-dice-icon" class="text-xs inline-block">🎲</span>
                 <span id="enemy-dice-text" class="font-bold text-rose-300">出目: 4</span>
               </div>
@@ -259,9 +262,9 @@
         </div>
       </div>
 
-      <!-- バトルログ・メッセージバー -->
-      <div class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-amber-500/30 text-center min-h-[30px] flex items-center justify-center shrink-0">
-        <p id="battle-log" class="text-[11px] font-medium text-amber-200 leading-tight">「SPIN」をタップしてスロットを回そう！</p>
+      <!-- バトルログ・メッセージバー（スリム化） -->
+      <div class="px-2 py-0.5 rounded-md bg-slate-900/90 border border-amber-500/30 text-center min-h-[22px] flex items-center justify-center shrink-0">
+        <p id="battle-log" class="text-[10.5px] font-medium text-amber-200 leading-tight truncate">「SPIN」をタップしてスロットを回そう！</p>
       </div>
 
       <!-- 5リール × 3行 スロットマシン本体 -->
@@ -457,17 +460,6 @@
         </div>
       </div>
 
-      <!-- 勇者シリーズ交換所（各レジェンダリー20個→勇者シリーズ1個） -->
-      <div class="rounded-2xl bg-gradient-to-br from-sky-950/70 via-indigo-950/70 to-amber-950/60 border border-sky-400/50 p-2.5 shadow-lg shrink-0">
-        <div class="flex justify-between items-center mb-1">
-          <h3 class="text-xs font-black text-sky-200 flex items-center gap-1">🦸 勇者シリーズ交換所</h3>
-          <span class="text-[9.5px] text-amber-300 font-bold">宝箱対象外・各1個限定</span>
-        </div>
-        <div id="hero-exchange-list" class="grid grid-cols-1 gap-1.5">
-          <!-- JSで5種描画 -->
-        </div>
-      </div>
-
       <!-- インベントリ（所持アイテム一覧） -->
       <div class="rounded-2xl bg-slate-900/95 border border-slate-700/80 p-2.5 flex-1 flex flex-col min-h-[200px]">
         <div class="flex justify-between items-center mb-1.5">
@@ -486,6 +478,17 @@
 
         <div id="inventory-list" class="grid grid-cols-2 gap-1.5 overflow-y-auto no-scrollbar max-h-[210px] pr-0.5">
           <!-- JSで所持アイテム描画 -->
+        </div>
+      </div>
+
+      <!-- 勇者シリーズ交換所（所持アイテム一覧の下に移動） -->
+      <div class="rounded-2xl bg-gradient-to-br from-sky-950/70 via-indigo-950/70 to-amber-950/60 border border-sky-400/50 p-2.5 shadow-lg shrink-0">
+        <div class="flex justify-between items-center mb-1">
+          <h3 class="text-xs font-black text-sky-200 flex items-center gap-1">🦸 勇者シリーズ交換所</h3>
+          <span class="text-[9.5px] text-amber-300 font-bold">宝箱対象外・各1個限定</span>
+        </div>
+        <div id="hero-exchange-list" class="grid grid-cols-1 gap-1.5">
+          <!-- JSで5種描画 -->
         </div>
       </div>
 
@@ -615,6 +618,7 @@
  */
 const RARITY_ORDER = ['common', 'uncommon', 'rare', 'super_rare', 'legendary'];
 const EVOLVE_THRESHOLD = 20;
+const MAX_STUN_RATE = 80;
 
 const RARITIES = {
   common:     { id: 'common',     name: 'コモン',         short: 'C',  rate: 50, colorClass: 'rarity-common',     badgeClass: 'bg-slate-700 text-slate-200 border-slate-500' },
@@ -648,19 +652,19 @@ const ITEMS_DB = [
   { id: 'shd_lr', type: 'shield', rarity: 'legendary',  name: '神盾イージス',       icon: '✨', value: 40, desc: '防御力 +40' },
   { id: 'shd_hero', type: 'shield', rarity: 'hero',     name: '勇者の盾',           icon: '🛡️', value: 140, desc: '防御力 +140', uniqueHero: true },
 
-  { id: 'psn_c',  type: 'poison', rarity: 'common',     name: '弱毒の小瓶',         icon: '🧪', value: 1,  desc: '毒 最大HP1%/3T' },
-  { id: 'psn_uc', type: 'poison', rarity: 'uncommon',   name: '毒蛇の牙',           icon: '🐍', value: 2,  desc: '毒 最大HP2%/3T' },
-  { id: 'psn_r',  type: 'poison', rarity: 'rare',       name: '猛毒の霧薬',         icon: '☠️', value: 3,  desc: '毒 最大HP3%/3T' },
-  { id: 'psn_sr', type: 'poison', rarity: 'super_rare', name: 'ワイバーン毒液',     icon: '🟣', value: 4,  desc: '毒 最大HP4%/3T' },
-  { id: 'psn_lr', type: 'poison', rarity: 'legendary',  name: 'ヒュドラの劇毒',     icon: '☣️', value: 5,  desc: '毒 最大HP5%/3T' },
-  { id: 'psn_hero', type: 'poison', rarity: 'hero',     name: '勇者の毒薬',         icon: '🧬', value: 8,  desc: '毒 最大HP8%/3T', uniqueHero: true },
+  { id: 'psn_c',  type: 'poison', rarity: 'common',     name: '弱毒の小瓶',         icon: '🧪', value: 1,   desc: '毒 最大HP1%/3T' },
+  { id: 'psn_uc', type: 'poison', rarity: 'uncommon',   name: '毒蛇の牙',           icon: '🐍', value: 1.5, desc: '毒 最大HP1.5%/3T' },
+  { id: 'psn_r',  type: 'poison', rarity: 'rare',       name: '猛毒の霧薬',         icon: '☠️', value: 2,   desc: '毒 最大HP2%/3T' },
+  { id: 'psn_sr', type: 'poison', rarity: 'super_rare', name: 'ワイバーン毒液',     icon: '🟣', value: 2.5, desc: '毒 最大HP2.5%/3T' },
+  { id: 'psn_lr', type: 'poison', rarity: 'legendary',  name: 'ヒュドラの劇毒',     icon: '☣️', value: 3,   desc: '毒 最大HP3%/3T' },
+  { id: 'psn_hero', type: 'poison', rarity: 'hero',     name: '勇者の毒薬',         icon: '🧬', value: 8,   desc: '毒 最大HP8%/3T', uniqueHero: true },
 
-  { id: 'arw_c',  type: 'arrow',  rarity: 'common',     name: '痺れ矢',             icon: '🏹', value: 10, desc: '麻痺率 10%' },
-  { id: 'arw_uc', type: 'arrow',  rarity: 'uncommon',   name: '帯電の矢',           icon: '⚡', value: 20, desc: '麻痺率 20%' },
-  { id: 'arw_r',  type: 'arrow',  rarity: 'rare',       name: '雷鳴の矢',           icon: '🌩️', value: 30, desc: '麻痺率 30%' },
-  { id: 'arw_sr', type: 'arrow',  rarity: 'super_rare', name: '紫電の魔矢',         icon: '🔱', value: 40, desc: '麻痺率 40%' },
-  { id: 'arw_lr', type: 'arrow',  rarity: 'legendary',  name: '神罰の雷矢',         icon: '🌠', value: 50, desc: '麻痺率 50%' },
-  { id: 'arw_hero', type: 'arrow',  rarity: 'hero',     name: '勇者の雷矢',         icon: '🏹', value: 95, desc: '麻痺率 95%', uniqueHero: true },
+  { id: 'arw_c',  type: 'arrow',  rarity: 'common',     name: '痺れ矢',             icon: '🏹', value: 8,  desc: '麻痺率 8%' },
+  { id: 'arw_uc', type: 'arrow',  rarity: 'uncommon',   name: '帯電の矢',           icon: '⚡', value: 16, desc: '麻痺率 16%' },
+  { id: 'arw_r',  type: 'arrow',  rarity: 'rare',       name: '雷鳴の矢',           icon: '🌩️', value: 24, desc: '麻痺率 24%' },
+  { id: 'arw_sr', type: 'arrow',  rarity: 'super_rare', name: '紫電の魔矢',         icon: '🔱', value: 32, desc: '麻痺率 32%' },
+  { id: 'arw_lr', type: 'arrow',  rarity: 'legendary',  name: '神罰の雷矢',         icon: '🌠', value: 42, desc: '麻痺率 42%' },
+  { id: 'arw_hero', type: 'arrow',  rarity: 'hero',     name: '勇者の雷矢',         icon: '🏹', value: 75, desc: '麻痺率 75%', uniqueHero: true },
 
   { id: 'heal_c',  type: 'heal',  rarity: 'common',     name: '薬草',               icon: '🌿', value: 12, desc: 'HP回復 +12' },
   { id: 'heal_uc', type: 'heal',  rarity: 'uncommon',   name: 'ポーション',         icon: '🧴', value: 24, desc: 'HP回復 +24' },
@@ -1628,8 +1632,8 @@ function renderEquipScreen() {
   });
   document.getElementById('reel-fill-info').textContent = `アイテム: ${21 - emptyCount}コマ / 空き: ${emptyCount}コマ`;
 
-  renderHeroExchangeList();
   renderInventoryList();
+  renderHeroExchangeList();
   renderMathTypeSettings();
 }
 
@@ -1683,7 +1687,7 @@ function formatEffectiveStat(item, effVal) {
   if (item.type === 'weapon') return `攻撃力 +${effVal}`;
   if (item.type === 'shield') return `防御力 +${effVal}`;
   if (item.type === 'poison') return `毒 最大HP${effVal}%/3T`;
-  if (item.type === 'arrow')  return `麻痺率 ${Math.min(95, effVal)}%`;
+  if (item.type === 'arrow')  return `麻痺率 ${Math.min(MAX_STUN_RATE, effVal)}%`;
   if (item.type === 'heal')   return `HP回復 +${effVal}`;
   return item.desc;
 }
@@ -1756,6 +1760,7 @@ let enemyState = {
   hp: 60,
   maxHp: 60,
   baseAtk: 4,
+  loopMult: 1,
   poisonPct: 0,
   poisonTurns: 0,
   isStunned: false
@@ -1781,6 +1786,7 @@ function initBattleEnemy() {
     hp: maxHp,
     maxHp: maxHp,
     baseAtk: baseAtk,
+    loopMult: loopMult,
     poisonPct: 0,
     poisonTurns: 0,
     isStunned: false
@@ -1803,22 +1809,28 @@ function getPoisonDamage(maxHp, poisonPct) {
 
 function updateBattleUI(highlightCells = []) {
   document.getElementById('battle-stage').textContent = gameState.stage;
+  document.getElementById('enemy-loop-badge').textContent = `×${(enemyState.loopMult || 1).toFixed(2)}`;
   document.getElementById('enemy-name').textContent = enemyState.name;
   document.getElementById('enemy-emoji').textContent = enemyState.emoji;
   document.getElementById('enemy-base-atk').textContent = enemyState.baseAtk;
+  document.getElementById('enemy-max-atk').textContent = enemyState.baseAtk + 6;
   document.getElementById('enemy-hp').textContent = Math.max(0, enemyState.hp);
   document.getElementById('enemy-max-hp').textContent = enemyState.maxHp;
   const enemyPct = Math.max(0, Math.min(100, (enemyState.hp / enemyState.maxHp) * 100));
   document.getElementById('enemy-hp-bar').style.width = `${enemyPct}%`;
+  document.getElementById('enemy-hp-pct').textContent = `${Math.ceil(enemyPct)}%`;
 
   const badgeContainer = document.getElementById('enemy-status-badges');
   badgeContainer.innerHTML = '';
   if (enemyState.poisonTurns > 0) {
     const pDmg = getPoisonDamage(enemyState.maxHp, enemyState.poisonPct);
-    badgeContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded-md bg-emerald-950 border border-emerald-500/60 text-emerald-300 text-[9.5px] font-bold">🧪 毒 ${enemyState.poisonPct}%(${pDmg}) (残${enemyState.poisonTurns}T)</span>`;
+    badgeContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded-md bg-emerald-950 border border-emerald-500/60 text-emerald-300 text-[9.5px] font-bold">🧪 毒 ${enemyState.poisonPct}% (${pDmg}ダメ/残${enemyState.poisonTurns}T)</span>`;
   }
   if (enemyState.isStunned) {
     badgeContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded-md bg-amber-950 border border-amber-400/60 text-amber-300 text-[9.5px] font-bold">⚡ 麻痺中</span>`;
+  }
+  if (enemyState.poisonTurns <= 0 && !enemyState.isStunned) {
+    badgeContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded-md bg-slate-800/80 border border-slate-700 text-slate-400 text-[9px]">状態異常なし</span>`;
   }
 
   document.getElementById('player-lv').textContent = gameState.player.lv;
@@ -1868,7 +1880,7 @@ function getShortStatLabel(item) {
   if (item.type === 'weapon') return `攻+${val}`;
   if (item.type === 'shield') return `防+${val}`;
   if (item.type === 'poison') return `毒${val}%`;
-  if (item.type === 'arrow')  return `麻${Math.min(95, val)}%`;
+  if (item.type === 'arrow')  return `麻${Math.min(MAX_STUN_RATE, val)}%`;
   if (item.type === 'heal')   return `回+${val}`;
   return '';
 }
@@ -2109,7 +2121,7 @@ function evaluateSlotMatrix(matrix) {
       if (item.type === 'shield') totalDef += val;
       if (item.type === 'poison') totalPoisonPct += val;
       if (item.type === 'heal')   totalHeal += val;
-      if (item.type === 'arrow')  arrowProbs.push(Math.min(95, val));
+      if (item.type === 'arrow')  arrowProbs.push(Math.min(MAX_STUN_RATE, val));
     }
   }
 
@@ -2117,7 +2129,7 @@ function evaluateSlotMatrix(matrix) {
   arrowProbs.forEach(p => {
     failProb *= (1 - p / 100);
   });
-  const stunChance = arrowProbs.length > 0 ? Math.min(95, Math.round((1 - failProb) * 100)) : 0;
+  const stunChance = arrowProbs.length > 0 ? Math.min(MAX_STUN_RATE, Math.round((1 - failProb) * 100)) : 0;
   const stunTriggered = Math.random() * 100 < stunChance;
 
   return {
@@ -2264,7 +2276,7 @@ function openHelpModal() {
       </div>
       <div>
         <strong class="text-amber-300">3. 🧪 毒＆💚 回復</strong>
-        <p class="text-slate-400">毒は最大HPの1〜5%（勇者8%）。回復アイテムでスピン時にHPを回復します。</p>
+        <p class="text-slate-400">毒は最大HPの1〜3%（勇者8%）。回復アイテムでスピン時にHPを回復します。</p>
       </div>
     </div>`,
     [{ text: '閉じる', class: 'w-full btn-gold py-2 rounded-xl font-black text-xs text-slate-950', onClick: closeDialog }]
