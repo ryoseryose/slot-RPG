@@ -698,7 +698,7 @@ function getMasteryBonusPct(itemId) {
 function getEffectiveItemValue(item, mult = 1) {
   const masteryMult = 1 + getMasteryBonusPct(item.id) / 100;
   if (item.type === 'poison') {
-    return Number((item.value * mult * masteryMult).toFixed(1));
+    return Math.floor(item.value * mult * masteryMult);
   }
   return Math.round(item.value * mult * masteryMult);
 }
@@ -879,7 +879,6 @@ function loadGame() {
           mathTypes: { ...defaultMathTypes(), ...((parsed.settings && parsed.settings.mathTypes) || {}) }
         }
       };
-      // 勇者シリーズは各1個までに制限
       HERO_EXCHANGE_DEFS.forEach(def => {
         if ((gameState.inventory[def.heroId] || 0) > 1) {
           gameState.inventory[def.heroId] = 1;
@@ -1359,8 +1358,6 @@ function handleMathAnswer(val) {
 
 /**
  * 宝箱3択＆ガチャ抽選＆開封演出（勇者シリーズは一切排出しない）
- * - battle: コモン10%, アンコモン30%, レア30%, スーパーレア15%, レジェンダリー5%
- * - subgame: コモン50%, アンコモン30%, レア10%, スーパーレア8%, レジェンダリー2%
  */
 let chestChoicesItems = [];
 let currentRewardItem = null;
@@ -1385,7 +1382,6 @@ function rollChestItem(source = 'subgame') {
     else chosenRarity = 'common';
   }
 
-  // CHEST_ITEMS_DB（コモン〜レジェンダリーのみ）から抽選するため勇者シリーズは絶対に出ない
   const candidates = CHEST_ITEMS_DB.filter(item => item.rarity === chosenRarity);
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
@@ -1569,7 +1565,6 @@ function exchangeHeroItem(heroId, sourceId) {
   gameState.inventory[sourceId] = srcCount - EVOLVE_THRESHOLD;
   gameState.inventory[heroId] = 1;
 
-  // 装備中の素材を最大EVOLVE_THRESHOLD個まで外す
   let removed = 0;
   gameState.equipped = gameState.equipped.filter(eqId => {
     if (eqId === sourceId && removed < EVOLVE_THRESHOLD) {
@@ -1802,6 +1797,10 @@ function initBattleEnemy() {
   }
 }
 
+function getPoisonDamage(maxHp, poisonPct) {
+  return Math.max(1, Math.floor(maxHp * (poisonPct / 100)));
+}
+
 function updateBattleUI(highlightCells = []) {
   document.getElementById('battle-stage').textContent = gameState.stage;
   document.getElementById('enemy-name').textContent = enemyState.name;
@@ -1815,7 +1814,7 @@ function updateBattleUI(highlightCells = []) {
   const badgeContainer = document.getElementById('enemy-status-badges');
   badgeContainer.innerHTML = '';
   if (enemyState.poisonTurns > 0) {
-    const pDmg = Math.max(1, Math.round(enemyState.maxHp * (enemyState.poisonPct / 100)));
+    const pDmg = getPoisonDamage(enemyState.maxHp, enemyState.poisonPct);
     badgeContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded-md bg-emerald-950 border border-emerald-500/60 text-emerald-300 text-[9.5px] font-bold">🧪 毒 ${enemyState.poisonPct}%(${pDmg}) (残${enemyState.poisonTurns}T)</span>`;
   }
   if (enemyState.isStunned) {
@@ -1989,14 +1988,14 @@ async function handleSpin() {
   if (result.totalPoisonPct > 0 && enemyState.hp > 0) {
     enemyState.poisonPct = Math.max(enemyState.poisonPct, result.totalPoisonPct);
     enemyState.poisonTurns = 3;
-    const estDmg = Math.max(1, Math.round(enemyState.maxHp * (enemyState.poisonPct / 100)));
-    setBattleLog(`🧪 ${enemyState.name}に猛毒を付与！（最大HPの ${enemyState.poisonPct}% ≒ ${estDmg}ダメ / 3ターン）`);
+    const estDmg = getPoisonDamage(enemyState.maxHp, enemyState.poisonPct);
+    setBattleLog(`🧪 ${enemyState.name}に猛毒を付与！（最大HPの ${enemyState.poisonPct}% ＝ ${estDmg}ダメ / 3ターン）`);
     updateBattleUI(result.highlightCells);
     await sleep(1100);
   }
 
   if (enemyState.poisonTurns > 0 && enemyState.hp > 0) {
-    const pDmg = Math.max(1, Math.round(enemyState.maxHp * (enemyState.poisonPct / 100)));
+    const pDmg = getPoisonDamage(enemyState.maxHp, enemyState.poisonPct);
     enemyState.hp = Math.max(0, enemyState.hp - pDmg);
     enemyState.poisonTurns -= 1;
     showDamagePopup('enemy-popup-anchor', `🧪-${pDmg}`, 'text-emerald-400');
