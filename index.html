@@ -70,9 +70,20 @@
       box-shadow: 0 0 16px rgba(245, 158, 11, 0.65);
       animation: legendaryPulse 2.5s infinite alternate;
     }
+    .rarity-hero {
+      border-color: #fef08a;
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 48%, #f59e0b 100%);
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(125, 211, 252, 0.85), inset 0 0 10px rgba(255, 255, 255, 0.45);
+      animation: heroPulse 1.8s infinite alternate;
+    }
     @keyframes legendaryPulse {
       0% { box-shadow: 0 0 10px rgba(245, 158, 11, 0.5), inset 0 0 6px rgba(253, 224, 71, 0.3); }
       100% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.9), inset 0 0 12px rgba(253, 224, 71, 0.6); }
+    }
+    @keyframes heroPulse {
+      0% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.7), inset 0 0 8px rgba(254, 240, 138, 0.4); }
+      100% { box-shadow: 0 0 26px rgba(250, 204, 21, 0.95), inset 0 0 14px rgba(255, 255, 255, 0.7); }
     }
 
     /* スロットリール回転アニメーション */
@@ -267,22 +278,26 @@
         </div>
 
         <!-- 今回のスピン集計ステータスバー -->
-        <div class="grid grid-cols-4 gap-1 mt-1.5 pt-1 border-t border-slate-800 text-center">
-          <div class="bg-slate-900/90 rounded-md py-0.5 px-1 border border-slate-800">
-            <div class="text-[8.5px] text-slate-400 leading-tight">⚔️ 攻撃力</div>
-            <div id="turn-atk" class="text-[11px] font-black text-rose-400 leading-tight">0</div>
+        <div class="grid grid-cols-5 gap-1 mt-1.5 pt-1 border-t border-slate-800 text-center">
+          <div class="bg-slate-900/90 rounded-md py-0.5 px-0.5 border border-slate-800">
+            <div class="text-[8px] text-slate-400 leading-tight">⚔️ 攻撃</div>
+            <div id="turn-atk" class="text-[10.5px] font-black text-rose-400 leading-tight">0</div>
           </div>
-          <div class="bg-slate-900/90 rounded-md py-0.5 px-1 border border-slate-800">
-            <div class="text-[8.5px] text-slate-400 leading-tight">🛡️ 防御力</div>
-            <div id="turn-def" class="text-[11px] font-black text-sky-400 leading-tight">0</div>
+          <div class="bg-slate-900/90 rounded-md py-0.5 px-0.5 border border-slate-800">
+            <div class="text-[8px] text-slate-400 leading-tight">🛡️ 防御</div>
+            <div id="turn-def" class="text-[10.5px] font-black text-sky-400 leading-tight">0</div>
           </div>
-          <div class="bg-slate-900/90 rounded-md py-0.5 px-1 border border-slate-800">
-            <div class="text-[8.5px] text-slate-400 leading-tight">🧪 毒付与</div>
-            <div id="turn-psn" class="text-[11px] font-black text-emerald-400 leading-tight">0</div>
+          <div class="bg-slate-900/90 rounded-md py-0.5 px-0.5 border border-slate-800">
+            <div class="text-[8px] text-slate-400 leading-tight">🧪 毒%</div>
+            <div id="turn-psn" class="text-[10.5px] font-black text-emerald-400 leading-tight">0%</div>
           </div>
-          <div class="bg-slate-900/90 rounded-md py-0.5 px-1 border border-slate-800">
-            <div class="text-[8.5px] text-slate-400 leading-tight">⚡ 麻痺率</div>
-            <div id="turn-stn" class="text-[11px] font-black text-amber-400 leading-tight">0%</div>
+          <div class="bg-slate-900/90 rounded-md py-0.5 px-0.5 border border-slate-800">
+            <div class="text-[8px] text-slate-400 leading-tight">⚡ 麻痺</div>
+            <div id="turn-stn" class="text-[10.5px] font-black text-amber-400 leading-tight">0%</div>
+          </div>
+          <div class="bg-slate-900/90 rounded-md py-0.5 px-0.5 border border-slate-800">
+            <div class="text-[8px] text-slate-400 leading-tight">💚 回復</div>
+            <div id="turn-heal" class="text-[10.5px] font-black text-lime-400 leading-tight">0</div>
           </div>
         </div>
       </div>
@@ -327,7 +342,7 @@
         <div class="text-center shrink-0">
           <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">TREASURE HUNT</span>
           <h2 class="text-base font-black text-slate-100 mt-0.5 leading-tight">三目並べ・宝箱探索</h2>
-          <p class="text-[11px] text-slate-400">CPUに勝利して宝箱から装備を手に入れよう！</p>
+          <p class="text-[11px] text-slate-400">CPUに勝利して3つの宝箱から装備を手に入れよう！</p>
         </div>
 
         <!-- 戦績＆ターン表示 -->
@@ -356,7 +371,7 @@
               🔄 盤面をリセット / 再戦
             </button>
             <button id="ttt-open-chest-btn" onclick="triggerChestModal('subgame')" class="hidden btn-gold px-4 py-1.5 rounded-xl text-xs font-black text-slate-950 animate-bounce">
-              🎁 宝箱を開ける！
+              🎁 宝箱を選ぶ！
             </button>
           </div>
         </div>
@@ -365,7 +380,7 @@
         <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2 text-[10px] shrink-0">
           <div class="font-bold text-slate-300 mb-1 flex justify-between">
             <span>📦 宝箱のレアリティ排出確率</span>
-            <span class="text-slate-400">勝利報酬</span>
+            <span class="text-slate-400">勝利報酬（3択）</span>
           </div>
           <div class="grid grid-cols-5 gap-1 text-center text-[9.5px]">
             <div class="rounded bg-slate-800/90 py-0.5 border border-slate-600 text-slate-300">コモン<br><strong>50%</strong></div>
@@ -406,7 +421,7 @@
               🔄 次の問題セット
             </button>
             <button id="math-open-chest-btn" onclick="triggerChestModal('subgame')" class="hidden btn-gold px-4 py-1.5 rounded-xl text-xs font-black text-slate-950 animate-bounce">
-              🎁 宝箱を開ける！
+              🎁 宝箱を選ぶ！
             </button>
           </div>
         </div>
@@ -442,6 +457,17 @@
         </div>
       </div>
 
+      <!-- 勇者シリーズ交換所（各レジェンダリー20個→勇者シリーズ1個） -->
+      <div class="rounded-2xl bg-gradient-to-br from-sky-950/70 via-indigo-950/70 to-amber-950/60 border border-sky-400/50 p-2.5 shadow-lg shrink-0">
+        <div class="flex justify-between items-center mb-1">
+          <h3 class="text-xs font-black text-sky-200 flex items-center gap-1">🦸 勇者シリーズ交換所</h3>
+          <span class="text-[9.5px] text-amber-300 font-bold">宝箱対象外・各1個限定</span>
+        </div>
+        <div id="hero-exchange-list" class="grid grid-cols-1 gap-1.5">
+          <!-- JSで5種描画 -->
+        </div>
+      </div>
+
       <!-- インベントリ（所持アイテム一覧） -->
       <div class="rounded-2xl bg-slate-900/95 border border-slate-700/80 p-2.5 flex-1 flex flex-col min-h-[200px]">
         <div class="flex justify-between items-center mb-1.5">
@@ -455,6 +481,7 @@
           <button onclick="setInvFilter('shield')" data-filter="shield" class="inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 shrink-0">🛡️ 盾</button>
           <button onclick="setInvFilter('poison')" data-filter="poison" class="inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 shrink-0">🧪 毒</button>
           <button onclick="setInvFilter('arrow')" data-filter="arrow" class="inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 shrink-0">⚡ 麻痺矢</button>
+          <button onclick="setInvFilter('heal')" data-filter="heal" class="inv-filter-btn px-2 py-0.5 rounded-lg text-[10.5px] font-bold bg-slate-800 text-slate-300 shrink-0">💚 回復</button>
         </div>
 
         <div id="inventory-list" class="grid grid-cols-2 gap-1.5 overflow-y-auto no-scrollbar max-h-[210px] pr-0.5">
@@ -515,21 +542,42 @@
     </button>
   </nav>
 
-  <!-- ==================== モーダル：宝箱開封演出 ==================== -->
+  <!-- ==================== モーダル：3択宝箱開封演出 ==================== -->
   <div id="chest-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-[350px] rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400/70 p-6 text-center shadow-2xl relative overflow-hidden">
+    <div class="w-full max-w-[360px] rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400/70 p-5 text-center shadow-2xl relative overflow-hidden">
       <div id="chest-glow" class="absolute inset-0 opacity-25 pointer-events-none bg-radial from-amber-400 to-transparent"></div>
 
       <h3 id="chest-modal-title" class="font-cinzel text-lg font-black text-amber-300 tracking-wide">TREASURE CHEST</h3>
-      <p id="chest-modal-sub" class="text-xs text-slate-300 mt-1">宝箱をタップして開封しよう！</p>
+      <p id="chest-modal-sub" class="text-xs text-slate-300 mt-1">3つの宝箱から1つ選んでね！</p>
 
-      <div id="chest-closed-view" onclick="openChestAnimation()" class="my-7 cursor-pointer flex flex-col items-center">
+      <!-- 3択選択ビュー -->
+      <div id="chest-select-view" class="my-5">
+        <div class="grid grid-cols-3 gap-2.5">
+          <button onclick="selectChestChoice(0)" class="chest-choice-btn rounded-2xl bg-amber-500/10 border-2 border-amber-400/50 py-4 flex flex-col items-center justify-center gap-1.5 hover:bg-amber-500/20 active:scale-95 transition">
+            <span class="text-4xl">🧰</span>
+            <span class="text-[10px] font-black text-amber-200">箱 A</span>
+          </button>
+          <button onclick="selectChestChoice(1)" class="chest-choice-btn rounded-2xl bg-amber-500/10 border-2 border-amber-400/50 py-4 flex flex-col items-center justify-center gap-1.5 hover:bg-amber-500/20 active:scale-95 transition">
+            <span class="text-4xl">🧰</span>
+            <span class="text-[10px] font-black text-amber-200">箱 B</span>
+          </button>
+          <button onclick="selectChestChoice(2)" class="chest-choice-btn rounded-2xl bg-amber-500/10 border-2 border-amber-400/50 py-4 flex flex-col items-center justify-center gap-1.5 hover:bg-amber-500/20 active:scale-95 transition">
+            <span class="text-4xl">🧰</span>
+            <span class="text-[10px] font-black text-amber-200">箱 C</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 選択後の開封ビュー -->
+      <div id="chest-closed-view" onclick="openChestAnimation()" class="hidden my-6 cursor-pointer flex flex-col items-center">
         <div class="w-28 h-28 rounded-3xl bg-amber-500/10 border-2 border-amber-400/50 flex items-center justify-center shadow-inner animate-chest-shake">
           <span class="text-6xl">🧰</span>
         </div>
-        <span class="mt-3 px-4 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black animate-pulse">TAP TO OPEN!</span>
+        <span id="chest-chosen-label" class="mt-2 text-[11px] font-bold text-amber-200">箱 A を選択中</span>
+        <span class="mt-2 px-4 py-1.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black animate-pulse">TAP TO OPEN!</span>
       </div>
 
+      <!-- 報酬表示ビュー -->
       <div id="chest-opened-view" class="hidden my-4 flex flex-col items-center">
         <div id="reward-rarity-badge" class="px-3 py-0.5 rounded-full text-xs font-black tracking-wider mb-2 border">
           LEGENDARY
@@ -562,53 +610,85 @@
 <script>
 /**
  * ============================================================================
- * 1. マスターデータ定義（全20種アイテム・レアリティ・敵モンスター）
+ * 1. マスターデータ定義（アイテム・レアリティ・勇者シリーズ・敵モンスター）
  * ============================================================================
  */
 const RARITY_ORDER = ['common', 'uncommon', 'rare', 'super_rare', 'legendary'];
 const EVOLVE_THRESHOLD = 20;
 
 const RARITIES = {
-  common:     { id: 'common',     name: 'コモン',       short: 'C',  rate: 50, colorClass: 'rarity-common',     badgeClass: 'bg-slate-700 text-slate-200 border-slate-500' },
-  uncommon:   { id: 'uncommon',   name: 'アンコモン',   short: 'UC', rate: 30, colorClass: 'rarity-uncommon',   badgeClass: 'bg-emerald-900 text-emerald-200 border-emerald-500' },
-  rare:       { id: 'rare',       name: 'レア',         short: 'R',  rate: 10, colorClass: 'rarity-rare',       badgeClass: 'bg-blue-900 text-blue-200 border-blue-400' },
-  super_rare: { id: 'super_rare', name: 'スーパーレア', short: 'SR', rate: 8,  colorClass: 'rarity-super_rare', badgeClass: 'bg-purple-900 text-purple-200 border-purple-400' },
-  legendary:  { id: 'legendary',  name: 'レジェンダリー', short: 'LR', rate: 2,  colorClass: 'rarity-legendary',  badgeClass: 'bg-amber-800 text-amber-200 border-amber-300' }
+  common:     { id: 'common',     name: 'コモン',         short: 'C',  rate: 50, colorClass: 'rarity-common',     badgeClass: 'bg-slate-700 text-slate-200 border-slate-500' },
+  uncommon:   { id: 'uncommon',   name: 'アンコモン',     short: 'UC', rate: 30, colorClass: 'rarity-uncommon',   badgeClass: 'bg-emerald-900 text-emerald-200 border-emerald-500' },
+  rare:       { id: 'rare',       name: 'レア',           short: 'R',  rate: 10, colorClass: 'rarity-rare',       badgeClass: 'bg-blue-900 text-blue-200 border-blue-400' },
+  super_rare: { id: 'super_rare', name: 'スーパーレア',   short: 'SR', rate: 8,  colorClass: 'rarity-super_rare', badgeClass: 'bg-purple-900 text-purple-200 border-purple-400' },
+  legendary:  { id: 'legendary',  name: 'レジェンダリー', short: 'LR', rate: 2,  colorClass: 'rarity-legendary',  badgeClass: 'bg-amber-800 text-amber-200 border-amber-300' },
+  hero:       { id: 'hero',       name: '勇者シリーズ',   short: 'H',  rate: 0,  colorClass: 'rarity-hero',       badgeClass: 'bg-sky-700 text-white border-amber-200' }
 };
 
-const ITEMS_DB = [
-  { id: 'wpn_c',  type: 'weapon', rarity: 'common',     name: '錆びた短剣',       icon: '🗡️', value: 10, desc: '攻撃力 +10' },
-  { id: 'wpn_uc', type: 'weapon', rarity: 'uncommon',   name: '鋼鉄のロングソード', icon: '⚔️', value: 20, desc: '攻撃力 +20' },
-  { id: 'wpn_r',  type: 'weapon', rarity: 'rare',       name: '白銀の戦斧',       icon: '🪓', value: 35, desc: '攻撃力 +35' },
-  { id: 'wpn_sr', type: 'weapon', rarity: 'super_rare', name: '紅蓮の魔剣',       icon: '🔥', value: 55, desc: '攻撃力 +55' },
-  { id: 'wpn_lr', type: 'weapon', rarity: 'legendary',  name: '聖剣エクスカリバー', icon: '👑', value: 80, desc: '攻撃力 +80' },
+const HERO_EXCHANGE_DEFS = [
+  { heroId: 'wpn_hero', sourceId: 'wpn_lr', label: '勇者の剣' },
+  { heroId: 'shd_hero', sourceId: 'shd_lr', label: '勇者の盾' },
+  { heroId: 'psn_hero', sourceId: 'psn_lr', label: '勇者の毒薬' },
+  { heroId: 'arw_hero', sourceId: 'arw_lr', label: '勇者の雷矢' },
+  { heroId: 'heal_hero', sourceId: 'heal_lr', label: '勇者の秘薬' }
+];
 
-  { id: 'shd_c',  type: 'shield', rarity: 'common',     name: '木のバックラー',   icon: '🪵', value: 5,  desc: '防御力 +5' },
+const ITEMS_DB = [
+  { id: 'wpn_c',  type: 'weapon', rarity: 'common',     name: '錆びた短剣',         icon: '🗡️', value: 10, desc: '攻撃力 +10' },
+  { id: 'wpn_uc', type: 'weapon', rarity: 'uncommon',   name: '鋼鉄のロングソード',   icon: '⚔️', value: 20, desc: '攻撃力 +20' },
+  { id: 'wpn_r',  type: 'weapon', rarity: 'rare',       name: '白銀の戦斧',         icon: '🪓', value: 35, desc: '攻撃力 +35' },
+  { id: 'wpn_sr', type: 'weapon', rarity: 'super_rare', name: '紅蓮の魔剣',         icon: '🔥', value: 55, desc: '攻撃力 +55' },
+  { id: 'wpn_lr', type: 'weapon', rarity: 'legendary',  name: '聖剣エクスカリバー',   icon: '👑', value: 80, desc: '攻撃力 +80' },
+  { id: 'wpn_hero', type: 'weapon', rarity: 'hero',     name: '勇者の剣',           icon: '🗡️', value: 260, desc: '攻撃力 +260', uniqueHero: true },
+
+  { id: 'shd_c',  type: 'shield', rarity: 'common',     name: '木のバックラー',     icon: '🪵', value: 5,  desc: '防御力 +5' },
   { id: 'shd_uc', type: 'shield', rarity: 'uncommon',   name: '鉄のラウンドシールド', icon: '🛡️', value: 10, desc: '防御力 +10' },
   { id: 'shd_r',  type: 'shield', rarity: 'rare',       name: '騎士のタワーシールド', icon: '🔰', value: 18, desc: '防御力 +18' },
-  { id: 'shd_sr', type: 'shield', rarity: 'super_rare', name: '竜鱗の大盾',       icon: '🐉', value: 28, desc: '防御力 +28' },
-  { id: 'shd_lr', type: 'shield', rarity: 'legendary',  name: '神盾イージス',     icon: '✨', value: 40, desc: '防御力 +40' },
+  { id: 'shd_sr', type: 'shield', rarity: 'super_rare', name: '竜鱗の大盾',         icon: '🐉', value: 28, desc: '防御力 +28' },
+  { id: 'shd_lr', type: 'shield', rarity: 'legendary',  name: '神盾イージス',       icon: '✨', value: 40, desc: '防御力 +40' },
+  { id: 'shd_hero', type: 'shield', rarity: 'hero',     name: '勇者の盾',           icon: '🛡️', value: 140, desc: '防御力 +140', uniqueHero: true },
 
-  { id: 'psn_c',  type: 'poison', rarity: 'common',     name: '弱毒の小瓶',       icon: '🧪', value: 1,  desc: '毒 1ダメ/3T' },
-  { id: 'psn_uc', type: 'poison', rarity: 'uncommon',   name: '毒蛇の牙',         icon: '🐍', value: 2,  desc: '毒 2ダメ/3T' },
-  { id: 'psn_r',  type: 'poison', rarity: 'rare',       name: '猛毒の霧薬',       icon: '☠️', value: 4,  desc: '毒 4ダメ/3T' },
-  { id: 'psn_sr', type: 'poison', rarity: 'super_rare', name: 'ワイバーン毒液',   icon: '🟣', value: 6,  desc: '毒 6ダメ/3T' },
-  { id: 'psn_lr', type: 'poison', rarity: 'legendary',  name: 'ヒュドラの劇毒',   icon: '☣️', value: 8,  desc: '毒 8ダメ/3T' },
+  { id: 'psn_c',  type: 'poison', rarity: 'common',     name: '弱毒の小瓶',         icon: '🧪', value: 1,  desc: '毒 最大HP1%/3T' },
+  { id: 'psn_uc', type: 'poison', rarity: 'uncommon',   name: '毒蛇の牙',           icon: '🐍', value: 2,  desc: '毒 最大HP2%/3T' },
+  { id: 'psn_r',  type: 'poison', rarity: 'rare',       name: '猛毒の霧薬',         icon: '☠️', value: 3,  desc: '毒 最大HP3%/3T' },
+  { id: 'psn_sr', type: 'poison', rarity: 'super_rare', name: 'ワイバーン毒液',     icon: '🟣', value: 4,  desc: '毒 最大HP4%/3T' },
+  { id: 'psn_lr', type: 'poison', rarity: 'legendary',  name: 'ヒュドラの劇毒',     icon: '☣️', value: 5,  desc: '毒 最大HP5%/3T' },
+  { id: 'psn_hero', type: 'poison', rarity: 'hero',     name: '勇者の毒薬',         icon: '🧬', value: 8,  desc: '毒 最大HP8%/3T', uniqueHero: true },
 
-  { id: 'arw_c',  type: 'arrow',  rarity: 'common',     name: '痺れ矢',           icon: '🏹', value: 10, desc: '麻痺率 10%' },
-  { id: 'arw_uc', type: 'arrow',  rarity: 'uncommon',   name: '帯電の矢',         icon: '⚡', value: 20, desc: '麻痺率 20%' },
-  { id: 'arw_r',  type: 'arrow',  rarity: 'rare',       name: '雷鳴の矢',         icon: '🌩️', value: 30, desc: '麻痺率 30%' },
-  { id: 'arw_sr', type: 'arrow',  rarity: 'super_rare', name: '紫電の魔矢',       icon: '🔱', value: 40, desc: '麻痺率 40%' },
-  { id: 'arw_lr', type: 'arrow',  rarity: 'legendary',  name: '神罰の雷矢',       icon: '🌠', value: 50, desc: '麻痺率 50%' }
+  { id: 'arw_c',  type: 'arrow',  rarity: 'common',     name: '痺れ矢',             icon: '🏹', value: 10, desc: '麻痺率 10%' },
+  { id: 'arw_uc', type: 'arrow',  rarity: 'uncommon',   name: '帯電の矢',           icon: '⚡', value: 20, desc: '麻痺率 20%' },
+  { id: 'arw_r',  type: 'arrow',  rarity: 'rare',       name: '雷鳴の矢',           icon: '🌩️', value: 30, desc: '麻痺率 30%' },
+  { id: 'arw_sr', type: 'arrow',  rarity: 'super_rare', name: '紫電の魔矢',         icon: '🔱', value: 40, desc: '麻痺率 40%' },
+  { id: 'arw_lr', type: 'arrow',  rarity: 'legendary',  name: '神罰の雷矢',         icon: '🌠', value: 50, desc: '麻痺率 50%' },
+  { id: 'arw_hero', type: 'arrow',  rarity: 'hero',     name: '勇者の雷矢',         icon: '🏹', value: 95, desc: '麻痺率 95%', uniqueHero: true },
+
+  { id: 'heal_c',  type: 'heal',  rarity: 'common',     name: '薬草',               icon: '🌿', value: 12, desc: 'HP回復 +12' },
+  { id: 'heal_uc', type: 'heal',  rarity: 'uncommon',   name: 'ポーション',         icon: '🧴', value: 24, desc: 'HP回復 +24' },
+  { id: 'heal_r',  type: 'heal',  rarity: 'rare',       name: 'ハイポーション',     icon: '💊', value: 42, desc: 'HP回復 +42' },
+  { id: 'heal_sr', type: 'heal',  rarity: 'super_rare', name: 'エリクサー',         icon: '⚗️', value: 68, desc: 'HP回復 +68' },
+  { id: 'heal_lr', type: 'heal',  rarity: 'legendary',  name: '女神の雫',           icon: '💧', value: 105, desc: 'HP回復 +105' },
+  { id: 'heal_hero', type: 'heal', rarity: 'hero',      name: '勇者の秘薬',         icon: '💚', value: 300, desc: 'HP回復 +300', uniqueHero: true }
 ];
+
+// 宝箱抽選対象（勇者シリーズは一切含めない）
+const CHEST_ITEMS_DB = ITEMS_DB.filter(item => item.rarity !== 'hero' && !item.uniqueHero);
 
 const ITEM_MAP = Object.fromEntries(ITEMS_DB.map(item => [item.id, item]));
 
+function isHeroItem(item) {
+  return !!(item && (item.rarity === 'hero' || item.uniqueHero));
+}
+
+function ownsHeroItem(itemId) {
+  return (gameState.inventory[itemId] || 0) >= 1;
+}
+
 function getNextRarityItem(item) {
+  if (!item || isHeroItem(item)) return null;
   const idx = RARITY_ORDER.indexOf(item.rarity);
   if (idx < 0 || idx >= RARITY_ORDER.length - 1) return null;
   const nextRarity = RARITY_ORDER[idx + 1];
-  return ITEMS_DB.find(it => it.type === item.type && it.rarity === nextRarity) || null;
+  return CHEST_ITEMS_DB.find(it => it.type === item.type && it.rarity === nextRarity) || null;
 }
 
 function getMasteryBonusPct(itemId) {
@@ -617,6 +697,9 @@ function getMasteryBonusPct(itemId) {
 
 function getEffectiveItemValue(item, mult = 1) {
   const masteryMult = 1 + getMasteryBonusPct(item.id) / 100;
+  if (item.type === 'poison') {
+    return Number((item.value * mult * masteryMult).toFixed(1));
+  }
   return Math.round(item.value * mult * masteryMult);
 }
 
@@ -720,6 +803,11 @@ class SoundEngine {
     this.playTone(440, 'sine', 0.1, 0.12, 0);
     this.playTone(660, 'sine', 0.15, 0.12, 0.06);
   }
+  heal() {
+    this.playTone(523.25, 'sine', 0.12, 0.12, 0);
+    this.playTone(659.25, 'sine', 0.12, 0.12, 0.08);
+    this.playTone(783.99, 'sine', 0.2, 0.12, 0.16);
+  }
   stun() {
     this.playTone(980, 'square', 0.07, 0.1, 0);
     this.playTone(1320, 'square', 0.12, 0.1, 0.06);
@@ -729,7 +817,7 @@ class SoundEngine {
     notes.forEach((n, i) => this.playTone(n, 'triangle', 0.22, 0.15, i * 0.1));
   }
   chestOpen(rarity) {
-    if (rarity === 'legendary' || rarity === 'super_rare') {
+    if (rarity === 'hero' || rarity === 'legendary' || rarity === 'super_rare') {
       const notes = [440, 554.37, 659.25, 880, 1108.73, 1318.5];
       notes.forEach((n, i) => this.playTone(n, 'triangle', 0.28, 0.16, i * 0.07));
     } else {
@@ -761,10 +849,11 @@ const defaultState = () => ({
     wpn_c: 2,
     shd_c: 2,
     psn_c: 1,
-    arw_c: 1
+    arw_c: 1,
+    heal_c: 1
   },
   mastery: {},
-  equipped: ['wpn_c', 'wpn_c', 'shd_c', 'shd_c', 'psn_c', 'arw_c'],
+  equipped: ['wpn_c', 'wpn_c', 'shd_c', 'shd_c', 'psn_c', 'arw_c', 'heal_c'],
   settings: {
     sound: true,
     fastSpin: false,
@@ -790,6 +879,12 @@ function loadGame() {
           mathTypes: { ...defaultMathTypes(), ...((parsed.settings && parsed.settings.mathTypes) || {}) }
         }
       };
+      // 勇者シリーズは各1個までに制限
+      HERO_EXCHANGE_DEFS.forEach(def => {
+        if ((gameState.inventory[def.heroId] || 0) > 1) {
+          gameState.inventory[def.heroId] = 1;
+        }
+      });
     }
   } catch (e) {
     console.warn('セーブデータの読み込みに失敗しました:', e);
@@ -959,7 +1054,7 @@ function toggleSpeed() {
 
 /**
  * ============================================================================
- * 5. サブゲーム（3×3 丸バツゲーム / 小学生向け算数ゲーム / 宝箱ガチャ）
+ * 5. サブゲーム（3×3 丸バツゲーム / 小学生向け算数ゲーム / 3択宝箱ガチャ）
  * ============================================================================
  */
 let tttBoard = Array(9).fill(null);
@@ -1263,11 +1358,14 @@ function handleMathAnswer(val) {
 }
 
 /**
- * 宝箱ガチャ抽選＆開封演出
+ * 宝箱3択＆ガチャ抽選＆開封演出（勇者シリーズは一切排出しない）
  * - battle: コモン10%, アンコモン30%, レア30%, スーパーレア15%, レジェンダリー5%
  * - subgame: コモン50%, アンコモン30%, レア10%, スーパーレア8%, レジェンダリー2%
  */
+let chestChoicesItems = [];
 let currentRewardItem = null;
+let currentChestSource = 'subgame';
+const CHEST_LABELS = ['箱 A', '箱 B', '箱 C'];
 
 function rollChestItem(source = 'subgame') {
   const rand = Math.random() * 100;
@@ -1287,27 +1385,43 @@ function rollChestItem(source = 'subgame') {
     else chosenRarity = 'common';
   }
 
-  const candidates = ITEMS_DB.filter(item => item.rarity === chosenRarity);
+  // CHEST_ITEMS_DB（コモン〜レジェンダリーのみ）から抽選するため勇者シリーズは絶対に出ない
+  const candidates = CHEST_ITEMS_DB.filter(item => item.rarity === chosenRarity);
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
 function triggerChestModal(source = 'subgame') {
   pendingChestWon = false;
+  currentChestSource = source;
   document.getElementById('ttt-open-chest-btn').classList.add('hidden');
   document.getElementById('math-open-chest-btn').classList.add('hidden');
 
-  currentRewardItem = rollChestItem(source);
-  document.getElementById('chest-closed-view').classList.remove('hidden');
+  chestChoicesItems = [
+    rollChestItem(source),
+    rollChestItem(source),
+    rollChestItem(source)
+  ];
+  currentRewardItem = null;
+
+  document.getElementById('chest-select-view').classList.remove('hidden');
+  document.getElementById('chest-closed-view').classList.add('hidden');
   document.getElementById('chest-opened-view').classList.add('hidden');
   document.getElementById('chest-modal-title').textContent = 'TREASURE CHEST';
-  document.getElementById('chest-modal-sub').textContent = source === 'battle'
-    ? '勝利報酬の宝箱をタップして開封しよう！'
-    : '宝箱をタップして開封しよう！';
+  document.getElementById('chest-modal-sub').textContent = '3つの宝箱から1つ選んでね！';
   document.getElementById('chest-modal').classList.remove('hidden');
 }
 
+function selectChestChoice(index) {
+  sfx.tap();
+  currentRewardItem = chestChoicesItems[index] || rollChestItem(currentChestSource);
+  document.getElementById('chest-chosen-label').textContent = `${CHEST_LABELS[index] || '宝箱'} を選択中`;
+  document.getElementById('chest-modal-sub').textContent = '宝箱をタップして開封しよう！';
+  document.getElementById('chest-select-view').classList.add('hidden');
+  document.getElementById('chest-closed-view').classList.remove('hidden');
+}
+
 function openChestAnimation() {
-  if (!currentRewardItem) return;
+  if (!currentRewardItem || isHeroItem(currentRewardItem)) return;
   const item = currentRewardItem;
   const rar = RARITIES[item.rarity];
 
@@ -1318,9 +1432,9 @@ function openChestAnimation() {
 
   const evolvedList = [];
   let curItem = item;
-  while ((gameState.inventory[curItem.id] || 0) >= EVOLVE_THRESHOLD) {
+  while (!isHeroItem(curItem) && (gameState.inventory[curItem.id] || 0) >= EVOLVE_THRESHOLD) {
     const nextItem = getNextRarityItem(curItem);
-    if (!nextItem) break;
+    if (!nextItem || isHeroItem(nextItem)) break;
 
     gameState.inventory[curItem.id] -= EVOLVE_THRESHOLD;
     gameState.inventory[nextItem.id] = (gameState.inventory[nextItem.id] || 0) + 1;
@@ -1360,6 +1474,8 @@ function openChestAnimation() {
   const descEl = document.getElementById('reward-desc');
   if (evolvedList.length > 0) {
     descEl.innerHTML = `<span class="text-amber-300 font-bold">✨ 20個達成で進化！</span><br>${evolvedList.join(' / ')}`;
+  } else if (item.rarity === 'legendary') {
+    descEl.textContent = `同種熟練度 +1%（計+${bonusPct}%）・20個で勇者シリーズと交換可能！`;
   } else {
     descEl.textContent = `同種熟練度 +1%（計+${bonusPct}%）・進化まであと ${Math.max(0, EVOLVE_THRESHOLD - (gameState.inventory[item.id] || 0))}個`;
   }
@@ -1369,6 +1485,7 @@ function closeChestModal() {
   sfx.tap();
   document.getElementById('chest-modal').classList.add('hidden');
   currentRewardItem = null;
+  chestChoicesItems = [];
   if (currentTab === 'equip') renderEquipScreen();
   if (currentTab === 'battle') updateBattleUI();
 }
@@ -1380,7 +1497,7 @@ function debugGiveChest() {
 
 /**
  * ============================================================================
- * 6. 装備・設定画面ロジック
+ * 6. 装備・設定画面ロジック（勇者シリーズ交換含む）
  * ============================================================================
  */
 let currentInvFilter = 'all';
@@ -1396,6 +1513,75 @@ function setInvFilter(filter) {
     }
   });
   renderInventoryList();
+}
+
+function renderHeroExchangeList() {
+  const container = document.getElementById('hero-exchange-list');
+  if (!container) return;
+  container.innerHTML = '';
+
+  HERO_EXCHANGE_DEFS.forEach(def => {
+    const heroItem = ITEM_MAP[def.heroId];
+    const srcItem = ITEM_MAP[def.sourceId];
+    const ownedHero = ownsHeroItem(def.heroId);
+    const srcCount = gameState.inventory[def.sourceId] || 0;
+    const canExchange = !ownedHero && srcCount >= EVOLVE_THRESHOLD;
+
+    const row = document.createElement('div');
+    row.className = 'flex items-center justify-between gap-2 rounded-xl bg-slate-950/80 border border-sky-500/35 px-2 py-1.5';
+    row.innerHTML = `
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="text-base shrink-0">${heroItem.icon}</span>
+        <div class="min-w-0">
+          <div class="text-[10.5px] font-black text-sky-200 truncate">${heroItem.name} <span class="text-[9px] text-amber-300 font-normal">(${heroItem.desc})</span></div>
+          <div class="text-[9px] text-slate-400">必要: ${srcItem.name} ${srcCount}/${EVOLVE_THRESHOLD}</div>
+        </div>
+      </div>
+      <button ${canExchange ? '' : 'disabled'} onclick="exchangeHeroItem('${def.heroId}', '${def.sourceId}')" class="px-2.5 py-1 rounded-lg text-[10px] font-black shrink-0 ${
+        ownedHero
+          ? 'bg-emerald-950 text-emerald-300 border border-emerald-600/60'
+          : canExchange
+            ? 'btn-gold text-slate-950 active:scale-95'
+            : 'bg-slate-800 text-slate-500 border border-slate-700'
+      }">${ownedHero ? '所持済(1/1)' : '引き換え'}</button>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function exchangeHeroItem(heroId, sourceId) {
+  const heroItem = ITEM_MAP[heroId];
+  const srcItem = ITEM_MAP[sourceId];
+  if (!heroItem || !srcItem) return;
+  if (ownsHeroItem(heroId)) {
+    sfx.damage();
+    showSimpleDialog('⚠️ 所持上限', `${heroItem.name}は1つしか手に入りません。`);
+    return;
+  }
+  const srcCount = gameState.inventory[sourceId] || 0;
+  if (srcCount < EVOLVE_THRESHOLD) {
+    sfx.damage();
+    showSimpleDialog('⚠️ 素材不足', `${srcItem.name}が${EVOLVE_THRESHOLD}個必要です（現在 ${srcCount}個）。`);
+    return;
+  }
+
+  sfx.chestOpen('hero');
+  gameState.inventory[sourceId] = srcCount - EVOLVE_THRESHOLD;
+  gameState.inventory[heroId] = 1;
+
+  // 装備中の素材を最大EVOLVE_THRESHOLD個まで外す
+  let removed = 0;
+  gameState.equipped = gameState.equipped.filter(eqId => {
+    if (eqId === sourceId && removed < EVOLVE_THRESHOLD) {
+      removed++;
+      return false;
+    }
+    return true;
+  });
+
+  saveGame();
+  renderEquipScreen();
+  showSimpleDialog('🦸 勇者シリーズ獲得！', `${heroItem.name}（${heroItem.desc}）を手に入れた！`);
 }
 
 function renderEquipScreen() {
@@ -1447,6 +1633,7 @@ function renderEquipScreen() {
   });
   document.getElementById('reel-fill-info').textContent = `アイテム: ${21 - emptyCount}コマ / 空き: ${emptyCount}コマ`;
 
+  renderHeroExchangeList();
   renderInventoryList();
   renderMathTypeSettings();
 }
@@ -1460,7 +1647,7 @@ function renderInventoryList() {
     usedCounts[id] = (usedCounts[id] || 0) + 1;
   });
 
-  const rarityOrder = { legendary: 5, super_rare: 4, rare: 3, uncommon: 2, common: 1 };
+  const rarityOrder = { hero: 6, legendary: 5, super_rare: 4, rare: 3, uncommon: 2, common: 1 };
   const ownedItems = ITEMS_DB
     .filter(item => (gameState.inventory[item.id] || 0) > 0)
     .filter(item => currentInvFilter === 'all' || item.type === currentInvFilter)
@@ -1472,7 +1659,7 @@ function renderInventoryList() {
   }
 
   ownedItems.forEach(item => {
-    const total = gameState.inventory[item.id] || 0;
+    const total = isHeroItem(item) ? 1 : (gameState.inventory[item.id] || 0);
     const used = usedCounts[item.id] || 0;
     const avail = total - used;
     const rar = RARITIES[item.rarity];
@@ -1500,8 +1687,9 @@ function renderInventoryList() {
 function formatEffectiveStat(item, effVal) {
   if (item.type === 'weapon') return `攻撃力 +${effVal}`;
   if (item.type === 'shield') return `防御力 +${effVal}`;
-  if (item.type === 'poison') return `毒 ${effVal}ダメ/3T`;
+  if (item.type === 'poison') return `毒 最大HP${effVal}%/3T`;
   if (item.type === 'arrow')  return `麻痺率 ${Math.min(95, effVal)}%`;
+  if (item.type === 'heal')   return `HP回復 +${effVal}`;
   return item.desc;
 }
 
@@ -1511,7 +1699,8 @@ function equipItem(itemId) {
     showSimpleDialog('⚠️ 装備枠がいっぱいです', '装備枠は最大8個までです。上の装備枠をタップして外してからセットしてください。');
     return;
   }
-  const total = gameState.inventory[itemId] || 0;
+  const item = ITEM_MAP[itemId];
+  const total = isHeroItem(item) ? 1 : (gameState.inventory[itemId] || 0);
   const used = gameState.equipped.filter(id => id === itemId).length;
   if (used >= total) {
     sfx.damage();
@@ -1572,7 +1761,7 @@ let enemyState = {
   hp: 60,
   maxHp: 60,
   baseAtk: 4,
-  poisonDmg: 0,
+  poisonPct: 0,
   poisonTurns: 0,
   isStunned: false
 };
@@ -1584,7 +1773,6 @@ function initBattleEnemy() {
   const stg = gameState.stage;
   const tpl = ENEMY_TEMPLATES[(stg - 1) % ENEMY_TEMPLATES.length];
   const loopIndex = Math.floor((stg - 1) / ENEMY_TEMPLATES.length);
-  // 敵の強さ緩和（ステージ18付近でも突破しやすく調整）
   const loopMult = 1 + loopIndex * 0.35;
   const stageScale = 1 + (stg - 1) * 0.09;
 
@@ -1598,7 +1786,7 @@ function initBattleEnemy() {
     hp: maxHp,
     maxHp: maxHp,
     baseAtk: baseAtk,
-    poisonDmg: 0,
+    poisonPct: 0,
     poisonTurns: 0,
     isStunned: false
   };
@@ -1627,7 +1815,8 @@ function updateBattleUI(highlightCells = []) {
   const badgeContainer = document.getElementById('enemy-status-badges');
   badgeContainer.innerHTML = '';
   if (enemyState.poisonTurns > 0) {
-    badgeContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded-md bg-emerald-950 border border-emerald-500/60 text-emerald-300 text-[9.5px] font-bold">🧪 毒 ${enemyState.poisonDmg}ダメ (残${enemyState.poisonTurns}T)</span>`;
+    const pDmg = Math.max(1, Math.round(enemyState.maxHp * (enemyState.poisonPct / 100)));
+    badgeContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded-md bg-emerald-950 border border-emerald-500/60 text-emerald-300 text-[9.5px] font-bold">🧪 毒 ${enemyState.poisonPct}%(${pDmg}) (残${enemyState.poisonTurns}T)</span>`;
   }
   if (enemyState.isStunned) {
     badgeContainer.innerHTML += `<span class="px-1.5 py-0.5 rounded-md bg-amber-950 border border-amber-400/60 text-amber-300 text-[9.5px] font-bold">⚡ 麻痺中</span>`;
@@ -1679,8 +1868,9 @@ function getShortStatLabel(item) {
   const val = getEffectiveItemValue(item, 1);
   if (item.type === 'weapon') return `攻+${val}`;
   if (item.type === 'shield') return `防+${val}`;
-  if (item.type === 'poison') return `毒${val}`;
+  if (item.type === 'poison') return `毒${val}%`;
   if (item.type === 'arrow')  return `麻${Math.min(95, val)}%`;
+  if (item.type === 'heal')   return `回+${val}`;
   return '';
 }
 
@@ -1759,15 +1949,27 @@ async function handleSpin() {
 
   document.getElementById('turn-atk').textContent = result.totalAtk;
   document.getElementById('turn-def').textContent = result.totalDef;
-  document.getElementById('turn-psn').textContent = result.totalPoison;
+  document.getElementById('turn-psn').textContent = `${result.totalPoisonPct}%`;
   document.getElementById('turn-stn').textContent = `${result.stunChance}%`;
+  document.getElementById('turn-heal').textContent = result.totalHeal;
 
   let summaryMsg = result.hasLineBonus
-    ? `✨ <span class="text-amber-300 font-bold">ライン揃い1.5倍！</span> 攻:${result.totalAtk} / 防:${result.totalDef}`
-    : `⚔️ 攻:${result.totalAtk} / 🛡️ 防:${result.totalDef} / 🧪 毒:${result.totalPoison} / ⚡ 麻痺:${result.stunChance}%`;
+    ? `✨ <span class="text-amber-300 font-bold">ライン揃い1.5倍！</span> 攻:${result.totalAtk} / 防:${result.totalDef} / 回:${result.totalHeal}`
+    : `⚔️ 攻:${result.totalAtk} / 🛡️ 防:${result.totalDef} / 🧪 毒:${result.totalPoisonPct}% / ⚡ 麻痺:${result.stunChance}% / 💚 回:${result.totalHeal}`;
   setBattleLog(summaryMsg);
 
-  await sleep(1350);
+  await sleep(1200);
+
+  if (result.totalHeal > 0 && gameState.player.hp > 0) {
+    sfx.heal();
+    const beforeHp = gameState.player.hp;
+    gameState.player.hp = Math.min(gameState.player.maxHp, gameState.player.hp + result.totalHeal);
+    const healed = gameState.player.hp - beforeHp;
+    showDamagePopup('player-popup-anchor', `+${healed}`, 'text-lime-400');
+    setBattleLog(`💚 回復アイテム発動！ HPが <strong class="text-lime-300">+${healed}</strong> 回復！`);
+    updateBattleUI(result.highlightCells);
+    await sleep(1050);
+  }
 
   if (result.totalAtk > 0) {
     sfx.attack();
@@ -1784,16 +1986,17 @@ async function handleSpin() {
     await sleep(950);
   }
 
-  if (result.totalPoison > 0 && enemyState.hp > 0) {
-    enemyState.poisonDmg = Math.max(enemyState.poisonDmg, result.totalPoison);
+  if (result.totalPoisonPct > 0 && enemyState.hp > 0) {
+    enemyState.poisonPct = Math.max(enemyState.poisonPct, result.totalPoisonPct);
     enemyState.poisonTurns = 3;
-    setBattleLog(`🧪 ${enemyState.name}に猛毒を付与！（毎ターン ${enemyState.poisonDmg} ダメージ / 3ターン）`);
+    const estDmg = Math.max(1, Math.round(enemyState.maxHp * (enemyState.poisonPct / 100)));
+    setBattleLog(`🧪 ${enemyState.name}に猛毒を付与！（最大HPの ${enemyState.poisonPct}% ≒ ${estDmg}ダメ / 3ターン）`);
     updateBattleUI(result.highlightCells);
     await sleep(1100);
   }
 
   if (enemyState.poisonTurns > 0 && enemyState.hp > 0) {
-    const pDmg = enemyState.poisonDmg;
+    const pDmg = Math.max(1, Math.round(enemyState.maxHp * (enemyState.poisonPct / 100)));
     enemyState.hp = Math.max(0, enemyState.hp - pDmg);
     enemyState.poisonTurns -= 1;
     showDamagePopup('enemy-popup-anchor', `🧪-${pDmg}`, 'text-emerald-400');
@@ -1866,7 +2069,8 @@ async function handleSpin() {
 function evaluateSlotMatrix(matrix) {
   let totalAtk = 0;
   let totalDef = 0;
-  let totalPoison = 0;
+  let totalPoisonPct = 0;
+  let totalHeal = 0;
   let arrowProbs = [];
   const highlightCells = [];
   const bonusMap = {};
@@ -1904,7 +2108,8 @@ function evaluateSlotMatrix(matrix) {
 
       if (item.type === 'weapon') totalAtk += val;
       if (item.type === 'shield') totalDef += val;
-      if (item.type === 'poison') totalPoison += val;
+      if (item.type === 'poison') totalPoisonPct += val;
+      if (item.type === 'heal')   totalHeal += val;
       if (item.type === 'arrow')  arrowProbs.push(Math.min(95, val));
     }
   }
@@ -1913,13 +2118,14 @@ function evaluateSlotMatrix(matrix) {
   arrowProbs.forEach(p => {
     failProb *= (1 - p / 100);
   });
-  const stunChance = arrowProbs.length > 0 ? Math.min(85, Math.round((1 - failProb) * 100)) : 0;
+  const stunChance = arrowProbs.length > 0 ? Math.min(95, Math.round((1 - failProb) * 100)) : 0;
   const stunTriggered = Math.random() * 100 < stunChance;
 
   return {
     totalAtk,
     totalDef,
-    totalPoison,
+    totalPoisonPct,
+    totalHeal,
     stunChance,
     stunTriggered,
     highlightCells,
@@ -1949,7 +2155,7 @@ async function handleEnemyDefeated() {
     </div>`,
     [
       {
-        text: '🎁 宝箱を開ける！',
+        text: '🎁 宝箱を選ぶ！',
         class: 'px-3 py-2.5 rounded-xl bg-emerald-600 font-black text-xs text-white active:scale-95',
         onClick: () => {
           closeDialog();
@@ -2051,15 +2257,15 @@ function openHelpModal() {
     `<div class="space-y-2 text-[11px]">
       <div>
         <strong class="text-amber-300">1. ⭕ サブゲームで装備集め</strong>
-        <p class="text-slate-400">丸バツ探索の勝利や算数ゲーム5問クリアで宝箱をGET！</p>
+        <p class="text-slate-400">丸バツ探索の勝利や算数ゲーム5問クリアで3択宝箱をGET！</p>
       </div>
       <div>
-        <strong class="text-amber-300">2. 🎒 強化・進化システム</strong>
-        <p class="text-slate-400">同種入手で+1%強化、20個貯まると次のレアリティへ進化します。</p>
+        <strong class="text-amber-300">2. 🎒 強化・進化・勇者交換</strong>
+        <p class="text-slate-400">同種入手で+1%強化、20個で進化。勇者シリーズは宝箱からは出ず、レジェンダリー20個との交換（各1個限定）でのみ入手可能です！</p>
       </div>
       <div>
-        <strong class="text-amber-300">3. 🎰 スロットバトル勝利宝箱</strong>
-        <p class="text-slate-400">コモン10%・アンコモン30%・レア30%・Sレア15%・レジェンド5%。</p>
+        <strong class="text-amber-300">3. 🧪 毒＆💚 回復</strong>
+        <p class="text-slate-400">毒は最大HPの1〜5%（勇者8%）。回復アイテムでスピン時にHPを回復します。</p>
       </div>
     </div>`,
     [{ text: '閉じる', class: 'w-full btn-gold py-2 rounded-xl font-black text-xs text-slate-950', onClick: closeDialog }]
